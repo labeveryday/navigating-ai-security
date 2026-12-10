@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/provenance-record.schema.json",
+  "title": "Standardized Provenance Record",
+  "description": "Provenance record attached to any tool, MCP server, skill, memory entry, or RAG document before it is admitted into agent context, per AGENTS.md Gate 5 and OWASP Securing Agentic Applications V2 (docs/extracted/owasp-securing-agentic-v2.md). Every asset an agent can read, call, or recall must carry one of these.",
+  "type": "object",
+  "required": [
+    "record_version",
+    "asset_type",
+    "source_id",
+    "author",
+    "timestamp",
+    "trust_level",
+    "integrity_hash",
+    "last_verified_at"
+  ],
+  "properties": {
+    "record_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Schema version of this provenance record."
+    },
+    "asset_type": {
+      "type": "string",
+      "enum": ["tool", "mcp_server", "skill", "memory_entry", "rag_document", "agent_card", "prompt_template"],
+      "description": "What kind of asset this provenance record describes."
+    },
+    "asset_id": {
+      "type": "string",
+      "description": "Stable identifier of the asset itself (tool name, MCP server URI, skill slug, memory key, document ID)."
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Identifier of the origin system or registry this asset came from (e.g. internal catalog ID, MCP registry URI, repository URL)."
+    },
+    "author": {
+      "type": "string",
+      "description": "Identity (human, team, or publishing system) that authored or published this asset."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this asset/version was created or published at the source."
+    },
+    "trust_level": {
+      "type": "string",
+      "enum": ["System", "Vetted", "User", "Untrusted"],
+      "description": "Context-admission trust label per AGENTS.md Gate 2. Untrusted assets must still pass Context Admission Validation even if other fields are present."
+    },
+    "integrity_hash": {
+      "type": "string",
+      "pattern": "^sha256:[A-Fa-f0-9]{64}$",
+      "description": "SHA-256 digest of the asset's canonical content (tool schema+description, skill file, document content, etc.), used for hash-pinning and rug-pull detection."
+    },
+    "signature": {
+      "type": "object",
+      "description": "Optional cryptographic signature over integrity_hash, for assets requiring non-repudiation (e.g. inter-agent messages, signed task descriptors).",
+      "required": ["algorithm", "value", "key_id"],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "examples": ["ed25519", "ecdsa-p256-sha256", "rsa-pss-sha256"]
+        },
+        "value": {
+          "type": "string",
+          "description": "Base64-encoded signature bytes."
+        },
+        "key_id": {
+          "type": "string",
+          "description": "Identifier of the signing key, resolvable against an attested registry."
+        }
+      }
+    },
+    "last_verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of the most recent re-verification of this record's integrity_hash against the live asset."
+    },
+    "approval_ttl_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Finite Approval TTL. After this timestamp, the asset must be re-approved before use, even if integrity_hash still matches (defends against stale but technically-unchanged risky assets)."
+    },
+    "scan_results": {
+      "type": "object",
+      "description": "Results of automated vetting performed before admission.",
+      "properties": {
+        "hidden_instruction_scan": {
+          "type": "string",
+          "enum": ["pass", "fail", "not_run"]
+        },
+        "cross_tool_shadowing_scan": {
+          "type": "string",
+          "enum": ["pass", "fail", "not_run"]
+        },
+        "pii_redaction_applied": {
+          "type": "boolean"
+        },
+        "static_code_scan": {
+          "type": "string",
+          "enum": ["pass", "fail", "not_run", "not_applicable"]
+        }
+      }
+    },
+    "tenant_scope": {
+      "type": "string",
+      "description": "Tenant/namespace this asset is scoped to, for RBAC enforcement on memory and RAG assets (KC4, KC6.3). Omit for globally-shared assets."
+    },
+    "related_control_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^CONTROL-[0-9]{3}$"
+      },
+      "description": "UCF control IDs this provenance record helps satisfy as auditable evidence (docs/extracted/ucf-controls-001-042.md)."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-text review notes. Must not contain instructions to be executed by any agent consuming this record."
+    }
+  },
+  "additionalProperties": false
+}

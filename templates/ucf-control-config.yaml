@@ -1,0 +1,307 @@
+# UCF Control Configuration — Auditable Tasks & Evidence Mapping
+#
+# Instantiate one copy of this file per workload/use case (pair with templates/assurance-scope.md).
+# Control IDs and titles are sourced verbatim from docs/extracted/ucf-controls-001-042.md,
+# which extracts the Credo AI Unified Control Framework (UCF, 2025), Appendix A.1.
+# status: not_started | in_progress | implemented | not_applicable
+
+workload: ""              # name of the workload this config applies to
+assurance_scope_ref: ""   # path to this workload's filled-out templates/assurance-scope.md copy
+last_reviewed: ""         # YYYY-MM-DD
+reviewed_by: ""
+
+controls:
+  - id: CONTROL-001
+    title: "Establish AI system access controls"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-002
+    title: "Implement AI asset protection framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-003
+    title: "Establish security validation framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-004
+    title: "Implement continuous security testing system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-005
+    title: "Implement AI security defense system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-006
+    title: "Establish AI system integration framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-007
+    title: "Implement AI system lifecycle management"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-008
+    title: "Implement scalable AI infrastructure"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-009
+    title: "Establish AI system documentation framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-010
+    title: "Implement AI system monitoring and logging infrastructure"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-011
+    title: "Establish AI decision explanation framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-012
+    title: "Establish and apply performance testing and validation framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-013
+    title: "Implement performance monitoring and robustness system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-014
+    title: "Establish and apply fairness testing and validation framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-015
+    title: "Implement fairness monitoring and remediation system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-016
+    title: "Establish universal access and performance design framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-017
+    title: "Establish content safety policy and boundaries"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-018
+    title: "Implement content moderation system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-019
+    title: "Implement content safety incident response"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-020
+    title: "Establish information quality assurance framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-021
+    title: "Establish frontier AI safety framework (Alaga et al., 2024)"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-022
+    title: "Implement adversarial testing and red team program"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-023
+    title: "Implement system usage monitoring and prevention"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-024
+    title: "Implement AI system usage verification program"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-025
+    title: "Implement AI System Disclosure Requirements"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-026
+    title: "Implement a privacy protection framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-027
+    title: "Implement a privacy incident detection and response"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-028
+    title: "Establish user rights and recourse framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-029
+    title: "Implement AI literacy and competency program"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-030
+    title: "Establish human-AI interaction safety framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-031
+    title: "Implement psychological impact management system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-032
+    title: "Implement environmental impact management system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-033
+    title: "Establish third-party assessment and management framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-034
+    title: "Establish AI legal compliance process"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-035
+    title: "Establish societal impact assessment framework"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-036
+    title: "Establish responsible development and deployment policy"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-037
+    title: "Implement AI alignment validation system"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-038
+    title: "Establish AI Risk Management System"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-039
+    title: "Establish data governance and management practices"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-040
+    title: "Establish documentation sharing mechanism"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-041
+    title: "Implement a risk reporting mechanism"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
+  - id: CONTROL-042
+    title: "Establish a general purpose incident response mechanism"
+    status: not_started
+    owner: ""
+    evidence_artifact: ""   # e.g. link/path to logs, signed manifest, RBAC config, red-team report
+    last_reviewed: ""
+    notes: ""
