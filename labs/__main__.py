@@ -1,8 +1,9 @@
 import argparse
 
-from .exercises import EXERCISES, grade, reference, starter
 from knowledge.assistant import answer
 from knowledge.common import ROOT
+
+from .exercises import EXERCISES, grade, reference, starter
 
 parser = argparse.ArgumentParser(description="Run the fictional policy exercises offline")
 parser.add_argument("lesson", choices=EXERCISES)

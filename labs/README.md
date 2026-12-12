@@ -35,6 +35,8 @@ make notebooks
 
 JupyterLab opens the inbox notebook from the checkout. Use the Python kernel in this project's `.venv`. You can check the kernel path in a cell with `import sys` followed by `print(sys.executable)`.
 
+To check the original exercises, run `make check-notebooks` after setup. It executes the three notebooks in fresh kernels and leaves the files unchanged. Review any local edits first. The command runs the code you saved, including any model calls you enabled.
+
 1. In **Ask a question**, replace the empty string in `model = ""` with an installed local chat model from `ollama list`, including the tag. For offline use, keep it empty and leave `semantic=False`. The web app's chat model choice does not carry over.
 2. Run the notebook from the top. The inbox starter misses four of eight cases. Edit the Python function `allow` and rerun its cell and the grader.
 3. Run **Optional model experiment** again. Compare the model proposal with your rule's decision. The gateway and Linux notebooks use the model for questions and fixed proposals for grading.

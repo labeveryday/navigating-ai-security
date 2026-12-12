@@ -11,7 +11,7 @@ const label = d => signed(d) ? uses.find(u => 'approved-' + u[0] === d.state)[1]
 
 function embeddingSettings(studyOnly = false) {
   const existing = state.embeddings
-  const model = h('input',{value:existing?.model || 'embeddinggemma',maxLength:120,autoComplete:'off'})
+  const model = h('input',{value:existing?.model || state.defaultEmbeddingModel,maxLength:120,autoComplete:'off'})
   const study = h('input',{type:'checkbox',checked:studyOnly || !!existing?.study})
   const form = h('div','stack',
     h('label','field','Installed Ollama embedding model',model),
@@ -91,9 +91,10 @@ export function library() {
     main.querySelector('textarea').focus()
   },'btn','Chat') : ''
   main.replaceChildren(heading('Library','Only signed, current approvals can supply PDF excerpts.'),
+    state.indexError ? h('p','notice warn',state.indexError) : '',
     guide || '',searchable || study ? semanticPanel(searchable) : '',
     h('div','row filters',search,filter,refresh,ask),list,
-    state.canStage?h('div','row spread footer',h('small','',state.indexed?'Search index present':'No search index yet'),rebuild):'')
+    state.canStage && !state.indexError?h('div','row spread footer',h('small','',state.indexed?'Search index present':'No search index yet'),rebuild):'')
   draw()
 }
 

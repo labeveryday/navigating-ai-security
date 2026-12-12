@@ -1,17 +1,16 @@
 """Single-owner operations shared by the browser views. No model has an action path."""
 import base64
-import re
 import sqlite3
 import sys
 import time
 from datetime import date
 
-from labs.exercises import EXERCISES, experiment, reference, starter
 from labs import rooms
+from labs.exercises import EXERCISES, experiment, reference, starter
 
 from . import assistant, docker_worker, index, pipeline
 from .common import Error, canonical, checked, require, sha
-from .extract import FLAGS
+from .embeddings import DEFAULT_MODEL
 from .inventory import catalog
 
 
@@ -113,11 +112,17 @@ class Workspace:
         if action == "library":
             fields(data)
             docs = {doc["id"]: doc for doc in catalog(root).values()}
+            # A damaged disposable cache must never prevent review or withdrawal.
+            error = None
+            try:
+                vectors = index.embedding_status(root)
+            except (Error, sqlite3.DatabaseError, OSError):
+                vectors, error = None, index.REPAIR
             return {"documents": [{**docs[item["id"]], **item} for item in pipeline.status(root)],
                     "linux": sys.platform == "linux",
                     "worker": checked(root, docker_worker.PIN).is_file(),
-                    "embeddings": index.embedding_status(root),
-                    "today": pipeline.today().isoformat(), "indexed": checked(root, index.CACHE).exists()}
+                    "embeddings": vectors, "defaultEmbeddingModel": DEFAULT_MODEL, "indexError": error,
+                    "today": pipeline.today().isoformat(), "indexed": not error and checked(root, index.CACHE).exists()}
         if action == "embed":
             fields(data, model=str, study=bool)
             index.build(root, quiet=True, embedding_model=data["model"], study=data["study"])
@@ -165,8 +170,6 @@ class Workspace:
         if action == "prepare":
             fields(data, revision=str, use=str, until=str, evidence=str, excluded=list)
             require(all(type(n) is int for n in data["excluded"]), "Invalid page list.")
-            require(not re.search(FLAGS["sensitive-pattern"], data["evidence"]),
-                    "Remove sensitive information from the review note.")
             decision, _ = pipeline.prepare(root, data["revision"], data["use"],
                                            date.fromisoformat(data["until"]),
                                            data["evidence"], data["excluded"])

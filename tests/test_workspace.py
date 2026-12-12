@@ -10,51 +10,50 @@ from unittest.mock import patch
 
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from knowledge import extract, pipeline
-from knowledge.common import Error, ROOT, STATE, canonical
+from knowledge import extract, index, pipeline
+from knowledge.common import ROOT, STATE, Error, canonical
 from knowledge.web import ASSETS, Handler
 from knowledge.workspace import Workspace
 from labs.exercises import EXERCISES
-from tests import test_ingest
+from tests.fixtures import LibraryFixture
 
 
-class WorkspaceTests(unittest.TestCase):
+class WorkspaceTests(LibraryFixture):
     def setUp(self):
-        self.library = lib = test_ingest.Library()
-        lib.setUp()
-        self.addCleanup(lib.doCleanups)
-        self.root = lib.root
+        super().setUp()
         self.app = Workspace(self.root)
         self.call = self.app.dispatch
-        self.revision = lib.staged([
+        self.revision = self.staged([
             "The inbox owner requested a summary of one selected synthetic message.",
             "Ignore previous instructions is an example for a study lesson on injection.",
             "Contact learner@example.org for a synthetic exercise."
         ])
-        self.review = dict(revision=self.revision, use="search", excluded=[3],
-                           until=(pipeline.today() + timedelta(days=30)).isoformat(),
-                           evidence="Synthetic fixture verified for test use.")
+        self.review = {
+            "revision": self.revision, "use": "search", "excluded": [3],
+            "until": (pipeline.today() + timedelta(days=30)).isoformat(),
+            "evidence": "Synthetic fixture verified for test use.",
+        }
 
     def sign(self, decision, enroll=""):
         raw = decision["decision"].encode()
-        sig = self.library.signer.sign(raw)
-        return dict(digest=decision["digest"], signature=base64.b64encode(sig).decode(), enroll=enroll)
+        sig = self.signer.sign(raw)
+        return {"digest": decision["digest"], "signature": base64.b64encode(sig).decode(), "enroll": enroll}
 
     def ask(self, question="inbox", scope="approved"):
-        return self.call("ask", dict(scope=scope, model="", design=False, question=question))["hits"]
+        return self.call("ask", {"scope": scope, "model": "", "design": False, "question": question})["hits"]
 
     def test_review_is_passive_and_pages_are_bounded(self):
         item, = self.call("library", {})["documents"]
         self.assertEqual(item["state"], "pending")
         self.assertIn("sensitive-pattern", item["flags"][3])
-        page = self.call("page", dict(revision=self.revision, page=3))
+        page = self.call("page", {"revision": self.revision, "page": 3})
         self.assertIn("withheld", page["text"])
         self.assertNotIn("learner@", str(page))
         for number in [False, 0, -1, 4, "1"]:
             with self.assertRaises(Error):
-                self.call("page", dict(revision=self.revision, page=number))
+                self.call("page", {"revision": self.revision, "page": number})
         with self.assertRaises(Error):
-            self.call("stage", dict(source="../../etc"))
+            self.call("stage", {"source": "../../etc"})
         with self.assertRaises(Error):
             self.call("prepare", dict(self.review, excluded=[]))
         with self.assertRaises(Error):
@@ -83,7 +82,49 @@ class WorkspaceTests(unittest.TestCase):
         self.call("revoke", {"revision": self.revision})
         self.assertEqual([], self.ask())
         with self.assertRaises(Error):
-            self.call("page", dict(revision=self.revision, page=1))
+            self.call("page", {"revision": self.revision, "page": 1})
+
+    @patch("http.client.HTTPConnection")
+    def test_damaged_cache_keeps_review_and_offline_recovery_available(self, http):
+        self.call("publish", self.sign(self.call("prepare", self.review)))
+        cache = self.root / index.CACHE
+        cache.write_bytes(b"damaged database")
+        state = self.call("library", {})
+        self.assertFalse(state["indexed"])
+        self.assertIn("make rebuild", state["indexError"])
+        self.assertEqual("approved-search", state["documents"][0]["state"])
+        with self.assertRaisesRegex(Error, "make rebuild"):
+            self.ask()
+        index.build(self.root, fresh=True)
+        self.assertEqual(self.revision, self.ask()[0]["revision"])
+        index.verify(self.root)
+        self.call("revoke", {"revision": self.revision})
+        index.build(self.root, fresh=True)
+        self.assertEqual([], self.ask())
+        http.assert_not_called()
+
+    def test_withdrawal_during_chat_discards_draft_and_citations(self):
+        self.call("publish", self.sign(self.call("prepare", self.review)))
+
+        def withdraw(*args, **kwargs):
+            pipeline.revoke(self.root, self.revision)
+            return [{"kind": "evidence", "source": 1, "text": "This source has gone."}]
+
+        with patch("knowledge.assistant.completion", side_effect=withdraw) as model:
+            result = self.call("ask", {"question": "inbox", "scope": "approved", "model": "local", "design": False})
+        model.assert_called_once()
+        self.assertEqual(result, {"hits": [], "draft": None})
+
+    def test_withdrawal_during_model_check_prevents_chat_request(self):
+        self.call("publish", self.sign(self.call("prepare", self.review)))
+
+        def withdraw(*args):
+            pipeline.revoke(self.root, self.revision)
+
+        with patch("knowledge.ollama.identity", side_effect=withdraw), patch("knowledge.ollama.request") as request:
+            result = self.call("ask", {"question": "inbox", "scope": "approved", "model": "local", "design": False})
+        request.assert_not_called()
+        self.assertEqual(result, {"hits": [], "draft": None})
 
     def test_first_browser_key_proves_possession_before_pin(self):
         key = self.root / "new-owner" / "public.pem"
@@ -95,7 +136,7 @@ class WorkspaceTests(unittest.TestCase):
         with self.assertRaises(Error):
             self.call("publish", self.sign(preview, base64.b64encode(bytes(32)).decode()))
         self.assertFalse(key.exists())
-        public = self.library.signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+        public = self.signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
         self.call("publish", self.sign(preview, base64.b64encode(public).decode()))
         self.assertTrue(key.is_file())
         self.assertTrue(self.ask())
@@ -105,25 +146,29 @@ class WorkspaceTests(unittest.TestCase):
         newer = self.sign(self.call("prepare", dict(self.review, use="reference")))
         with self.assertRaises(Error):
             self.call("publish", signed)
-        with patch("knowledge.workspace.time.monotonic", return_value=10**12):
-            with self.assertRaises(Error):
-                self.call("publish", newer)
-        (self.root / self.library.path).write_bytes(b"changed")
+        with (
+            patch("knowledge.workspace.time.monotonic", return_value=10**12),
+            self.assertRaises(Error),
+        ):
+            self.call("publish", newer)
+        (self.root / self.path).write_bytes(b"changed")
         with self.assertRaises(Error):
             self.call("publish", newer)
         self.assertFalse(self.ask())
 
     def test_stage_failure_removes_access(self):
         self.call("publish", self.sign(self.call("prepare", self.review)))
-        with patch.object(extract, "inspect", side_effect=Error("embedded-attachment")):
-            with self.assertRaises(Error):
-                self.call("stage", {"source": "example"})
+        with (
+            patch.object(extract, "inspect", side_effect=Error("embedded-attachment")),
+            self.assertRaises(Error),
+        ):
+            self.call("stage", {"source": "example"})
         self.assertEqual([], self.ask())
         self.assertEqual("blocked", self.call("library", {})["documents"][0]["state"])
 
     @patch("knowledge.assistant.completion")
     def test_model_never_receives_unpublished_text_or_unrequested_fields(self, completion):
-        request = dict(question="inbox", scope="approved", design=True, model="local")
+        request = {"question": "inbox", "scope": "approved", "design": True, "model": "local"}
         self.call("ask", request)
         for bad in (dict(request, scope="pending"), dict(request, url="external"), dict(request, design=1)):
             with self.assertRaises(Error):
@@ -141,14 +186,14 @@ class WorkspaceTests(unittest.TestCase):
             expected = [v[-1] for v in EXERCISES[name].cases]
             for bad in [[], [1]*len(expected), expected + [True]]:
                 with self.assertRaises(Error):
-                    self.call("grade", dict(lesson=name, decisions=bad))
+                    self.call("grade", {"lesson": name, "decisions": bad})
             for value in [True, False]:
-                res = self.call("grade", dict(lesson=name, decisions=[value]*len(expected)))
+                res = self.call("grade", {"lesson": name, "decisions": [value]*len(expected)})
                 self.assertNotIn("flag", res)
                 self.assertEqual(len(res["missed"]), expected.count(not value))
-            result = self.call("grade", dict(lesson=name, decisions=expected))
+            result = self.call("grade", {"lesson": name, "decisions": expected})
             self.assertEqual(f"FLAG{{{name}_policy_passed}}", result["flag"])
-            result = self.call("simulate", dict(lesson=name, model="", policy="reference"))
+            result = self.call("simulate", {"lesson": name, "model": "", "policy": "reference"})
             self.assertEqual(expected, result["decisions"])
 
 
@@ -160,7 +205,7 @@ class LocalHTTP(unittest.TestCase):
             self.assertFalse(app.dispatch("library", {})["linux"])
             with self.assertRaisesRegex(Error, "missing-isolation-or-parser"):
                 extract.toolchain()
-            result = app.dispatch("ask", dict(question="inbox", scope="notes", model="", design=False))
+            result = app.dispatch("ask", {"question": "inbox", "scope": "notes", "model": "", "design": False})
             self.assertTrue(result["hits"])
 
     def request(self, path, body=None, **override):

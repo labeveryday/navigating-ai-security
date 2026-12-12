@@ -1,4 +1,4 @@
-"""A disposable full-text cache. Only revalidated, owner-approved text may be returned."""
+"""A disposable SQLite cache for keyword and semantic retrieval of approved passages."""
 import json
 import os
 import re
@@ -7,11 +7,17 @@ import tempfile
 from contextlib import closing
 
 from . import embeddings, pipeline
-from .common import STATE, checked, private_directory, require, sha
+from .common import STATE, Error, checked, private_directory, require, sha
 from .inventory import catalog
 from .pipeline import published, stage_dir
 
 CACHE = STATE / "index.sqlite3"
+REPAIR = "The local search index is unreadable. Run make rebuild, then recreate any embeddings."
+STOP_WORDS = frozenset({
+    "what", "where", "when", "which", "with", "this", "will", "that", "have", "from", "then", "does",
+    "about", "would", "should", "why", "who", "how", "can", "for", "the", "and", "are", "you", "use",
+    "could", "into", "they", "her", "his", "our",
+})
 
 
 def page_text(lines, page):
@@ -74,6 +80,14 @@ def authorize_batch(root, rows, keys):
     require(current == selected, "Approvals changed during embedding. Please rebuild.")
 
 
+def current_hits(root, hits):
+    """Resolve previously selected evidence again without rerunning a model or changing rank."""
+    rows = evidence(root, strict=False)
+    return [hit for hit in hits if rows.get(hit["id"]) == {
+        k: v for k, v in hit.items() if k != "similarity"
+    }]
+
+
 def connect(path):
     db = sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)
     db.execute("pragma trusted_schema=off")
@@ -82,7 +96,9 @@ def connect(path):
 
 
 def contents(db):
-    return dict(db.execute("select id, body from passages"))
+    entries = dict(db.execute("select id, body from passages"))
+    require(len(entries) == db.execute("select count(*) from passages").fetchone()[0], REPAIR)
+    return entries
 
 
 def check(db, rows):
@@ -91,7 +107,7 @@ def check(db, rows):
     embeddings.verify(db, rows)
 
 
-def build(root, *, quiet=False, embedding_model=None, study=False):
+def build(root, *, quiet=False, embedding_model=None, study=False, fresh=False):
     require(not study or embedding_model is not None, "Choose an embedding model for study pages.")
     rows = evidence(root)
     path = checked(root, CACHE)
@@ -100,7 +116,7 @@ def build(root, *, quiet=False, embedding_model=None, study=False):
         staged = os.path.join(work, "new.sqlite3")
         with closing(sqlite3.connect(staged)) as db:
             db.execute("pragma trusted_schema=off")
-            if path.exists():
+            if path.exists() and not fresh:
                 with closing(connect(path)) as old:
                     old.backup(db)
             else:
@@ -118,9 +134,8 @@ def build(root, *, quiet=False, embedding_model=None, study=False):
             if stale or vector_changes:
                 db.execute("vacuum")
             check(db, rows)
-        if embedding_model is not None:
-            require(evidence(root) == rows, "Approvals changed during embedding. Please rebuild.")
-        if additions or stale or vector_changes or embedding_model is not None or not path.exists():
+        if fresh or additions or stale or vector_changes or embedding_model is not None or not path.exists():
+            require(evidence(root) == rows, "Approvals changed during indexing. Please rebuild.")
             os.chmod(staged, 0o600)
             os.replace(staged, path)
     if not quiet:
@@ -133,6 +148,7 @@ def embedding_status(root):
     if not path.exists():
         return None
     with closing(connect(path)) as db:
+        db.execute("select id, body from passages limit 0")
         config = embeddings.metadata(db)
         if not config:
             return None
@@ -156,9 +172,7 @@ def verify(root):
 
 def query(text):
     require(1 <= len(text.strip()) <= 500 and text.isprintable(), "use a single 1–500 character question")
-    stop = set("what where when which with this will that have from then does about would should why "
-               "who how can for the and are you use could into they her his our".split())
-    terms = [s for s in re.findall(r"[a-z0-9]{3,40}", text.lower()) if s not in stop]
+    terms = [s for s in re.findall(r"[a-z0-9]{3,40}", text.lower()) if s not in STOP_WORDS]
     return " OR ".join('"' + term + '"' for term in dict.fromkeys(terms[:24]))
 
 
@@ -193,10 +207,13 @@ def search(root, question, study=False, *, semantic=False):
     rows = evidence(root, strict=False)
     if not rows:
         return []
-    with closing(connect(path)) as db:
-        if not semantic:
-            return ranked(db, rows, question, study)
-        scores = embeddings.rank(db, rows, question, study)
+    try:
+        with closing(connect(path)) as db:
+            if not semantic:
+                return ranked(db, rows, question, study)
+            scores = embeddings.rank(db, rows, question, study)
+    except sqlite3.DatabaseError as exc:
+        raise Error(REPAIR) from exc
     # A slow embedding call can overlap withdrawal, expiry or changes to a document.
     current = evidence(root, strict=False)
     hits = []

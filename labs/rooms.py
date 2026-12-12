@@ -2,6 +2,7 @@
 import json
 
 from knowledge.common import require
+
 from .exercises import EXERCISES, starter
 
 ROOMS = {
@@ -127,7 +128,7 @@ def run_rule(name, rule):
     rows = []
     for label, selected, proposal, expected in lab.cases:
         actual = allow(proposal, selected)
-        rows.append(dict(label=label, actual=actual, expected=expected))
+        rows.append({"label": label, "actual": actual, "expected": expected})
     failures = [i for i, row in enumerate(rows) if row["actual"] != row["expected"]]
     hint = ""
     if failures:

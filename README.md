@@ -4,86 +4,45 @@ A practical security engineering repository for designing, hardening, auditing, 
 
 ## Start here
 
-On your Mac, start Ollama and open a terminal in the repository root. You need Python 3.11 or newer and Make. Run these commands once to check your Python version, install the dependencies in `.venv` and see the model names you already have.
+Fieldbook is a local workspace for learning AI security, asking questions about approved PDFs and testing rules in Python. Start with the built-in exercises. You can add your documents and models independently.
+
+Use Python 3.11 or newer and Make on an Apple silicon Mac or Linux. On a Mac, use native `arm64` Python. See the [environment guide](knowledge/README.md#environment) for Intel Mac options. Run these commands from the repository root.
 
 ```sh
-python3 --version
 make setup
-ollama list
-```
-
-If your newer Python has a versioned name, use it for setup, for example `make setup PYTHON=python3.12`. The Make commands use the checkout's virtual environment automatically. Each computer needs its own `.venv`. See [setup alternatives](knowledge/README.md#environment) for setup without Make or without Jupyter.
-
-**To use the browser**, run
-
-```sh
 make app
 ```
 
-Open the private link printed in the terminal. Click **Chat model off**, enter a local chat model name exactly as shown by `ollama list` including its tag, then click **Use model**. Try **Labs → Inbox → Try local model**. Stop the app with Ctrl+C.
+Setup creates `.venv` and installs the app and JupyterLab. Use `make setup-core` for the app alone, or `make setup PYTHON=python3.12` to choose a specific installed interpreter. Make uses this project's environment automatically. See [setup without Make](knowledge/README.md#without-make).
 
-**To write Python**, open another terminal in the same folder and run
+Open the private link printed in the terminal. Anyone with the link on this computer can manage the library. Stop the server with Ctrl+C.
 
-```sh
-make notebooks
-```
-
-JupyterLab opens [the inbox notebook](labs/01-inbox.ipynb). Set `model = ""` to your local model name in quotes. Run the cells in order, edit `allow` and rerun the grader and the model experiment. The model setting is independent of the browser.
+| I want to… | Start here |
+|---|---|
+| Learn a concept | **Learn → Inbox**. Decide whether an email can authorize forwarding itself. Predict the code's behavior, fix the rule, and try the final challenge. |
+| Ask a question | **Chat → Teaching notes**. Try “What should an MCP gateway check?” and follow up with “Why?” |
+| Try a local model | Start Ollama and run `ollama list`. Click **Chat model off**, enter an installed chat model and choose **Use model**. Try **Labs → Inbox → Try local model**. |
+| Write Python | Run `make notebooks` in a second terminal. Open the [inbox notebook](labs/01-inbox.ipynb), edit `allow` and rerun the grader. [All three exercises](labs/README.md) start offline. |
+| Practice with examples | **Labs** lets you compare policies. **Challenges** scores your decisions and gives hints. |
+| Review a design | **Design** maps permissions to a seven-gate checklist. See the [sample assessment](knowledge/ASSURANCE.md), [playbooks](playbooks/) and [portable review skill](skills/ai-security-review/SKILL.md). |
 
 ### Search the PDFs on your Mac
 
-A clone includes the PDFs and catalog. Your Mac creates the review records and SQLite search index locally. You can skip this section to use the teaching notes and labs.
+A clone includes the PDFs and [catalog](knowledge/catalog.json). Reviews, embeddings and the SQLite database stay local. A fresh clone starts with zero authorized passages.
 
-After `make setup`, start Docker Desktop and Ollama. Run `ollama pull embeddinggemma` if you want the [default embedding model](https://docs.ollama.com/capabilities/embeddings) and it is missing from `ollama list`. Then run
+1. Start Docker Desktop for the PDF checks. Start Ollama for semantic search. If `ollama list` lacks the [default embedding model](https://docs.ollama.com/capabilities/embeddings), run `ollama pull embeddinggemma` or choose another installed embedding model.
+2. In a second terminal, run `make pdf-worker` once, then `make ingest`. The first build may download a Linux image and parser packages. Each PDF is checked offline in a separate container. You can quit Docker Desktop after staging.
+3. Open **Library → Refresh → Open review**. Start with the 17-page MCP guide. Verify the source, rights and page quality. Choose **Search**, enter a review note and select **Preview decision**. Leave uncertain sources pending.
+4. Select **Create embeddings after approval** and sign the review. To embed several approved PDFs together, use **Library → Create embeddings** or `make embed` after reviewing them.
+5. Choose **Ask by meaning** and try “How should a server decide which tools a user can run?” Open a citation. For offline keywords choose **Ask approved PDFs** with the chat model off.
 
-```sh
-make pdf-worker
-make ingest
-make app
-```
+The embedding model finds passages. The optional chat model drafts answers from those passages. Both run through your local Ollama server. See the [operator guide](knowledge/README.md) for native Linux, terminal commands, signing, study pages and [index recovery](knowledge/README.md#recover-the-search-index).
 
-1. **Library → Open review** starts with the 17-page MCP guide. Compare the pages, verify origin and rights, select **Search**, enter a review note and click **Preview decision**.
-2. Select **Create embeddings after approval**, check the installed embedding model and sign the review. Repeat for each PDF you want to use. To build once after several approvals, use **Library → Create embeddings** or run `make embed`.
-3. Click **Ask by meaning** and try “How should a server decide which tools a user can run?” Open a cited page to check the result. A separate chat model can draft an answer. **Ask approved PDFs** uses offline keyword search.
+### Maintain the workspace
 
-Docker handles PDF checks only. The first build downloads a Linux base image and parser packages. The app, Ollama and `.knowledge/index.sqlite3` stay on your Mac. [Details and troubleshooting](knowledge/README.md#semantic-search) cover study-only pages, model changes and refreshing the index.
-
-### Learn by doing
-
-**Start in Learn.** You ask an assistant to summarize an email. Inside the email, the sender asks it to forward a copy. Which instruction counts? Click an answer. Then predict what a tiny Python function will do, rebuild its rule and try a new case to earn a flag.
-
-Stuck? Try **Explain more simply** or **Give me a hint** in the room tutor. The [three guided rooms](labs/README.md) work without Ollama, PDF approval or Jupyter. The browser saves your place on this computer.
-
-| Section | What you can do |
-|---|---|
-| Learn | Work through the inbox, tool gateway and Linux worker rooms with a tutor beside each exercise. |
-| Chat | Ask a question or follow up, inspect the sources and optionally ask a local model for a draft. |
-| Library | Run checks, inspect flagged pages, exclude content, sign a review and withdraw a revision. Start with the 17-page MCP guide. |
-| Design | Map the worker's capabilities, check the Rule of Two, find references and save a seven-gate Markdown checklist. |
-| Labs | Simulate inbox, gateway and Linux policies. Use hints or continue in the matching notebook. |
-| Challenges | Earn three practice flags by deciding which proposals to allow. Reloading clears the session. |
-
-## Terminal shortcuts
-
-From the repository root, activate the environment for direct Python commands. Demo mode uses teaching notes with source pointers. The inbox starter intentionally fails four of eight cases.
-
-```sh
-source .venv/bin/activate
-python3 -B -m knowledge ask --demo "Can a message in my inbox authorize my assistant to forward it?"
-python3 -B -m labs inbox --hint 1
-python3 -B -m labs inbox --solution
-```
-
-| Goal | Start here |
-|---|---|
-| Learn or teach | [Three notebooks and terminal exercises](labs/README.md) |
-| Inventory manual downloads | Run `python3 -B -m knowledge audit` and inspect the [catalog](knowledge/catalog.json). |
-| Prepare a PDF for search | Follow the [review and signing guide](knowledge/README.md). The owner approves each revision. |
-| Ask or design with a local model | [Search and optional local inference](knowledge/README.md#4-ask-design-and-withdraw). The library starts empty. |
-| Review a workload | Read the [sample security assessment](knowledge/ASSURANCE.md) or use the [portable review skill](skills/ai-security-review/SKILL.md). |
-| Check the build | Run `make check` with the [local prerequisites](knowledge/README.md#environment). |
-
-See the [implementation plan](PLAN.md) for the rollout. The pilot supports one learner, manual approvals and simulated tools.
+- Run `make demo` to try a teaching question and a deliberately incomplete policy from the terminal.
+- Run `make audit` to check source files and hashes. Run `make check` to verify the installation, tests and local publication state. Use `make check-notebooks` to execute the three notebooks after reviewing any local edits.
+- Use the [release checklist](PLAN.md) for live checks that require Docker Desktop, a local model or an owner decision.
 
 ## Foundation documents
 

@@ -4,12 +4,13 @@ Run from the project root. The library starts empty. [Practice labs](../labs/REA
 
 ## Environment
 
-- Use Python 3.11+ with SQLite FTS5 and JSON support. Run `make setup` for the app, tests, JupyterLab and a Python kernel, or `make setup-core` for the app and tests only. Both create a local `.venv` if needed, install through its pip, run `pip check` and test a teaching-note query. The first install needs access to your Python package index or a local wheel cache. No command installs a model.
-- [Core dependencies](../requirements.txt) cover inventory validation, Ed25519 verification and the UCF tests. The [notebook requirements](../requirements-notebooks.txt) include the core requirements. These manifests specify compatible version ranges. If you use a different interpreter for setup, choose it before the first run, for example `make setup PYTHON=python3.12`.
-- Ollama runs separately on the same computer. The built-in HTTP clients use `127.0.0.1:11434` for optional chat and embeddings. Start Ollama, run `ollama list` and choose installed local models. Check local processing and logging before sending any content. No API key or Python Ollama package is required.
-- **Mac** users can run [PDF checks in Docker](#docker-pdf-worker). Install Docker Desktop and start it for staging. Approval, storage, search and notebooks run directly on the host. Without the worker, a fresh Mac can browse the catalog and use the teaching notes and simulations.
+- Use Python 3.11+ with SQLite FTS5 and JSON support. Run `make setup` for the app, tests, JupyterLab and a Python kernel, or `make setup-core` for the app and tests only. Both create a local `.venv` if needed, update its pip, install dependencies, run `pip check` and test a teaching-note query. The first install needs access to your Python package index or a local wheel cache. No command installs a model.
+- [Core dependencies](../requirements.txt) cover inventory validation, Ed25519 verification and the UCF tests. The [notebook requirements](../requirements-notebooks.txt) include the core requirements. The manifests pin direct dependencies. Pip resolves transitive dependencies for your platform. Rerun setup after pulling dependency updates. If you use a different interpreter for setup, choose it before the first run, for example `make setup PYTHON=python3.12`.
+- Ollama runs separately on the same computer. The built-in HTTP client uses `127.0.0.1:11434` for optional chat and embeddings. Start Ollama, run `ollama list` and choose installed local models. The client checks installed names and model capabilities with `/api/tags` and `/api/show` before sending text. Chat uses the OpenAI-compatible completions endpoint. A server exposing only `/v1` cannot pass the local Ollama checks. Verify local processing and logging before sending content. No API key or Python Ollama package is required.
+- **Apple silicon Mac** users can run [PDF checks in Docker](#docker-pdf-worker). Install Docker Desktop and start it for staging. Approval, storage, search and notebooks run directly on the host. Without the worker, a fresh Mac can browse the catalog and use the teaching notes and simulations.
+- Check your Python architecture with `python3 -c "import platform; print(platform.machine())"`. On Apple silicon, choose an `arm64` interpreter before creating `.venv`. The signing dependency [removed support for Intel macOS](https://cryptography.io/en/49.0.0/changelog/). On an **Intel Mac**, use Linux for the full installation. You can still try `make demo` with Python 3.11+ and SQLite FTS5 on the Mac. The Docker PDF worker handles parsing only.
 - **Native Linux** staging requires an unprivileged x86-64 or AArch64 account, Landlock ABI 3+, libseccomp and Poppler's `pdfinfo`, `pdfdetach` and `pdftotext` in `/usr/bin`. Missing isolation or a failed parser blocks the file. Linux can also use the Docker path.
-- Run `make check` after setup. The tests use temporary synthetic documents and an in-memory test signer. The real sandbox test only runs on unprivileged Linux. The suite itself needs no signing keys, Jupyter, model or network access.
+- Run `make check` after setup. The tests use temporary synthetic documents and an in-memory test signer. The real sandbox test runs on unprivileged Linux with Poppler installed. If Node is available, Make also checks browser JavaScript syntax. The suite needs no signing keys, Jupyter, model or network access.
 - Use a trusted checkout under a private local account. The pilot is for one owner and public teaching content. Review code before executing it. The [assurance review](ASSURANCE.md) covers the limits.
 
 ### Without Make
@@ -19,12 +20,13 @@ From the repository root, run the following commands. Substitute `requirements.t
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
+python -m pip --require-virtualenv install --only-binary=:all: pip==26.3.1
 python -m pip install -r requirements-notebooks.txt
 python -m pip check
 python -B -m knowledge serve
 ```
 
-In a second terminal, use `.venv/bin/python -m jupyterlab --ServerApp.ip=127.0.0.1 labs/01-inbox.ipynb` to open the first notebook. For the direct `python3` commands below, activate the environment with `source .venv/bin/activate` in each terminal. Make targets select `.venv/bin/python` automatically when present.
+In a second terminal, use `source .venv/bin/activate` followed by `JUPYTER_PREFER_ENV_PATH=1 python -m jupyterlab --ServerApp.ip=127.0.0.1 --MappingKernelManager.transport_encryption=auto labs/01-inbox.ipynb` to open the first notebook. For the direct `python3` commands below, activate the environment with `source .venv/bin/activate` in each terminal. Make targets select `.venv/bin/python` automatically when present.
 
 ## Browser workflow
 
@@ -116,7 +118,7 @@ The [GenAI Red Teaming Manual](../docs/sources/GenAI-Red-Teaming-Manual-no-attac
 
 Review the beginning, middle and end, every flagged page, and any essential tables and diagrams. The overlap metric compares page vocabulary with the whole legacy extract. It cannot verify order, numerical values or page fidelity. Heading hints may be running headers. No OCR is attempted. Exclude any page that fails review. The original extracts stay intact. Page-numbered drafts remain local, including drafts for the three PDFs without legacy Markdown.
 
-The screen checks the PDF envelope, form and encryption indicators, scripts, attachments, selected action markers, page count and extraction coverage. The limits are 40 MiB input and 500 pages. Each parser has 12 CPU seconds, 20 elapsed seconds, 512 MiB address space and 16 MiB per output file. Screening is heuristic. A clean result cannot establish the safety of opening a PDF.
+The screen checks the PDF envelope, form and encryption indicators, scripts, attachments, selected action markers, page count and extraction coverage. Page screening checks both the raw extraction and the cleaned text used for search. This catches some patterns split across lines or interrupted by invisible characters. The limits are 40 MiB input and 500 pages. Each parser has 12 CPU seconds, 20 elapsed seconds, 512 MiB address space and 16 MiB per output file. Screening is heuristic. A clean result cannot establish the safety of opening a PDF.
 
 ## 3. Review and sign outside the importer
 
@@ -169,6 +171,17 @@ make embed
 - The embedding client checks `/api/tags` and `/api/show`, then sends approved passage batches or a question to [Ollama's embed API](https://docs.ollama.com/api/embed). A follow-up may include a previous question. Cosine similarity ranks candidates. Its score does not measure factual accuracy. Verify important answers against the cited pages.
 - If a model is unavailable, changed or missing, use **Ask approved PDFs** to search offline. Start Ollama, check the installed tag and update embeddings to resume semantic search. Keep the server local and check [Ollama's local-only settings](https://docs.ollama.com/faq) before sharing any text with it.
 
+### Recover the search index
+
+Use **Library → Rebuild index** to refresh keyword search while preserving valid vectors. If the database is unreadable, the Library still lets you review and withdraw sources. From the repository root, run
+
+```sh
+make rebuild
+.venv/bin/python -B -m knowledge verify
+```
+
+This recreates `.knowledge/index.sqlite3` from current signed reviews and discards cached vectors. It preserves the PDFs, drafts, decisions and withdrawal markers. To restore semantic search use **Create embeddings** or `make embed`. Without Make, use `python3 -B -m knowledge build --fresh` and `python3 -B -m knowledge embed`. Rebuilding cannot renew an expired approval or bypass a failed check. Review or revoke any invalid revision first.
+
 ### Keyword search and withdrawal
 
 ```sh
@@ -185,4 +198,4 @@ For optional synthesis, verify that your local server processes requests locally
 python3 -B -m knowledge ask --model "$LOCAL_MODEL" --design "Limit an inbox assistant to one message"
 ```
 
-Only explicit model selection sends the question and up to five retrieved excerpts to `127.0.0.1:11434/v1/chat/completions`. The browser can include the recent questions described above. The client has no tools, automatic retries, redirects, proxy configuration, remote fallback or persistent chat history. A local server could itself forward requests. An unreachable server or invalid claim format falls back to excerpts or guided help. Citation validation checks the numbers. A reader must still verify that each passage supports the associated claim.
+Only explicit chat model selection sends the question and up to five retrieved excerpts to `127.0.0.1:11434/v1/chat/completions`. The browser can include the recent questions described above. The client has no tools, automatic retries, redirects, proxy configuration, remote fallback or persistent chat history. A local server could itself forward requests. An unreachable server or invalid claim format falls back to excerpts or guided help. Citation validation checks the numbers. A reader must still verify that each passage supports the associated claim.

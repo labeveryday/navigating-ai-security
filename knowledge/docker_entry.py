@@ -1,7 +1,6 @@
 """Image entry point. One isolated, offline container handles one stdin snapshot."""
 import json
 import os
-import resource
 import sys
 from pathlib import Path
 
@@ -27,10 +26,7 @@ def child():
     # Keep the same syscall filter and parser budgets as the native Linux worker.
     binary, *args = sys.argv[1:]
     require(binary in {"/usr/bin/" + n for n in extract.TOOLS}, "unknown-tool")
-    for limit, value in ((resource.RLIMIT_CORE, 0), (resource.RLIMIT_CPU, 12),
-                         (resource.RLIMIT_AS, 512 << 20), (resource.RLIMIT_FSIZE, 16 << 20),
-                         (resource.RLIMIT_NOFILE, 64)):
-        resource.setrlimit(limit, (value, value))
+    _isolate.limit_resources()
     _isolate.restrict_calls()
     os.execve(binary, [binary, *args], {"LANG": "C", "LC_ALL": "C"})
 
@@ -40,12 +36,7 @@ def process(data):
     tools["docker_entry.py"] = sha(Path(__file__).read_bytes())
     # Only this container's subprocess uses the Docker-specific launcher.
     require(len(data) <= MAX_PDF, "size budget exceeded")
-    native = extract.WORKER
-    try:
-        extract.WORKER = Path(__file__).resolve()
-        pages, warnings = extract.inspect(data)
-    finally:
-        extract.WORKER = native
+    pages, warnings = extract.inspect(data, worker=Path(__file__).resolve())
     return {"tools": tools, "input": sha(data), "pages": pages, "warnings": warnings}
 
 
@@ -53,7 +44,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             child()
-        except Exception:
+        except (Error, OSError, RuntimeError, ValueError):
             sys.exit(125)
     try:
         isolation()

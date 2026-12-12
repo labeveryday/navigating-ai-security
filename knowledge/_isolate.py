@@ -69,17 +69,22 @@ def restrict_calls():
         raise RuntimeError
 
 
+def limit_resources():
+    """Apply the same per-parser budgets on native Linux and inside Docker."""
+    for limit, value in ((resource.RLIMIT_CORE, 0), (resource.RLIMIT_CPU, 12),
+                         (resource.RLIMIT_AS, 512 << 20), (resource.RLIMIT_FSIZE, 16 << 20),
+                         (resource.RLIMIT_NOFILE, 64)):
+        resource.setrlimit(limit, (value, value))
+
+
 if __name__ == "__main__":
     try:
         binary, *args = sys.argv[1:]
         if binary not in {"/usr/bin/pdfinfo", "/usr/bin/pdfdetach", "/usr/bin/pdftotext"}:
             raise RuntimeError
-        for limit, value in ((resource.RLIMIT_CORE, 0), (resource.RLIMIT_CPU, 12),
-                             (resource.RLIMIT_AS, 512 << 20), (resource.RLIMIT_FSIZE, 16 << 20),
-                             (resource.RLIMIT_NOFILE, 64)):
-            resource.setrlimit(limit, (value, value))
+        limit_resources()
         restrict_files(binary, "source.pdf")
         restrict_calls()
         os.execve(binary, [binary, *args], {"LANG": "C", "LC_ALL": "C"})
-    except Exception:
+    except (OSError, RuntimeError, ValueError, c.ArgumentError):
         sys.exit(125)

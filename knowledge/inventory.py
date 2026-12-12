@@ -3,8 +3,21 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from .common import (CATALOG, EXTRACTS, MAX_PDF, SOURCES, Error, canonical,
-                     checked, parse, read, require, save, sha, source_path)
+from .common import (
+    CATALOG,
+    EXTRACTS,
+    MAX_PDF,
+    SOURCES,
+    Error,
+    canonical,
+    checked,
+    parse,
+    read,
+    require,
+    save,
+    sha,
+    source_path,
+)
 
 
 def catalog(root):

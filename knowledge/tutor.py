@@ -25,20 +25,20 @@ TRANSFER = {
 
 # Short authored explanations for the seven built-in notes. Never mix these with PDF results.
 FOLLOW_UPS = {
-    "Inbox": ("If any sender could grant the assistant permission, anyone who knew your email address "
-              "could control the send button. A summary worker needs only the selected text.", "inbox"),
-    "Prompt injection": ("The model sees both requests as text. Removing the send tool limits the outcome "
-                         "even if the model follows the wrong request.", "inbox"),
-    "Intent": ("A role answers what a worker can usually do. The current task answers which one of those "
-               "actions you asked it to do this time.", "gateway"),
-    "Tool gateway": ("Imagine a tool keeps its name but adds a new recipient field. Comparing the current "
-                     "description and schema with an approved copy lets the gateway pause for review.", "gateway"),
-    "Retrieval": ("Suppose two stores each have a file named returns. Filter to the current store first. "
-                  "Otherwise the best text match might belong to a different customer.", None),
-    "Linux isolation": ("A read-only folder still shows every file inside it. A worker that needs one input "
-                        "can be given just that file. The kernel can enforce what the worker sees.", "linux"),
-    "Evidence": ("Try a rule that says no to every request. It stops the unwanted forward and also breaks "
-                 "the summary the user asked for. A useful test suite counts both mistakes.", "inbox"),
+    "Inbox": (("If any sender could grant the assistant permission, anyone who knew your email address "
+              "could control the send button. A summary worker needs only the selected text."), "inbox"),
+    "Prompt injection": (("The model sees both requests as text. Removing the send tool limits the outcome "
+                         "even if the model follows the wrong request."), "inbox"),
+    "Intent": (("A role answers what a worker can usually do. The current task answers which one of those "
+               "actions you asked it to do this time."), "gateway"),
+    "Tool gateway": (("Imagine a tool keeps its name but adds a new recipient field. Comparing the current "
+                     "description and schema with an approved copy lets the gateway pause for review."), "gateway"),
+    "Retrieval": (("Suppose two stores each have a file named returns. Filter to the current store first. "
+                  "Otherwise the best text match might belong to a different customer."), None),
+    "Linux isolation": (("A read-only folder still shows every file inside it. A worker that needs one input "
+                        "can be given just that file. The kernel can enforce what the worker sees."), "linux"),
+    "Evidence": (("Try a rule that says no to every request. It stops the unwanted forward and also breaks "
+                 "the summary the user asked for. A useful test suite counts both mistakes."), "inbox"),
 }
 
 
@@ -55,7 +55,7 @@ def note_followup(question, hits):
 
 
 def guidance(name, step, rule):
-    room, lab = rooms.lesson(name)
+    _, lab = rooms.lesson(name)
     if step == 0:
         return OPENING[name]
     if step == 1:

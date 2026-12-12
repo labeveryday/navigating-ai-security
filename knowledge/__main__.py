@@ -1,6 +1,7 @@
 """Run with python3 -B -m knowledge from the project root."""
 import argparse
 import json
+import os
 import sqlite3
 import sys
 from datetime import date
@@ -38,9 +39,11 @@ def parser():
     for action, help_text in (("approve", "verify an externally signed review"),
                               ("revoke", "block a revision and rebuild")):
         actions.add_parser(action, help=help_text).add_argument("revision")
-    actions.add_parser("build", help="build the approved local search index")
+    p = actions.add_parser("build", help="build the approved local search index")
+    p.add_argument("--fresh", action="store_true",
+                   help="recreate the keyword database from signed reviews, discarding cached embeddings")
     p = actions.add_parser("embed", help="index approved PDF passages using a local Ollama embedding model")
-    p.add_argument("--model", default=DEFAULT_MODEL)
+    p.add_argument("--model", default=os.environ.get("EMBED_MODEL") or DEFAULT_MODEL)
     p.add_argument("--study", action="store_true", help="also embed approved study-only material")
     actions.add_parser("pin-worker", help="test and pin the locally built PDF worker image")
     actions.add_parser("verify", help="verify inventory, published revisions and index offline")

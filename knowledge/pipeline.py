@@ -2,12 +2,24 @@
 import base64
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from . import extract
-from .common import (HEX, MAX_PDF, STATE, Error, canonical, checked, parse,
-                     read, require, save, sha, source_path)
+from .common import (
+    HEX,
+    MAX_PDF,
+    STATE,
+    Error,
+    canonical,
+    checked,
+    parse,
+    read,
+    require,
+    save,
+    sha,
+    source_path,
+)
 from .inventory import audit, catalog, enforce
 
 POLICY = "local-library-v1"
@@ -15,7 +27,7 @@ KEY = Path.home() / ".config/navigating-ai-security/owner.pem"
 
 
 def today():
-    return datetime.now(timezone.utc).date()
+    return datetime.now(UTC).date()
 
 
 def stage_dir(revision):
@@ -113,12 +125,17 @@ def provenance(doc, revision, when, until):
 def validate(decision, revision, report):
     from jsonschema import Draft202012Validator
 
+    require(type(decision) is dict and set(decision) == {
+        "purpose", "revision", "reviewed", "until", "use", "evidence", "provenance", "excluded"
+    }, "unexpected approval fields")
     require(decision["revision"] == revision and decision["purpose"] == POLICY,
             "signature does not cover this revision")
-    require(decision["use"] in {"search", "study", "reference"}, "invalid use")
+    require(decision["use"] in ("search", "study", "reference"), "invalid use")
     require(isinstance(decision["evidence"], str) and decision["evidence"].isprintable()
             and 10 <= len(decision["evidence"].strip()) <= 500,
             "document origin evidence, permission and review findings")
+    require(not re.search(extract.FLAGS["sensitive-pattern"], decision["evidence"]),
+            "Remove sensitive information from the review note.")
     start = date.fromisoformat(decision["reviewed"])
     end = date.fromisoformat(decision["until"])
     require(start <= today() < end and (end - start).days <= 365, "invalid or expired approval")
@@ -127,14 +144,15 @@ def validate(decision, revision, report):
             "restricted sources must remain reference only")
     record = decision["provenance"]
     when = datetime.fromisoformat(record["timestamp"])
-    require(when.tzinfo == timezone.utc and when.date() == start
+    require(when.tzinfo == UTC and when.date() == start
             and record == provenance(doc, revision, record["timestamp"], end.isoformat()),
             "invalid document provenance")
     path = Path(__file__).resolve().parents[1] / "templates/provenance-record.schema.json"
     require(Draft202012Validator(parse(path.read_bytes())).is_valid(record), "invalid provenance schema")
     pages = report["pages"]
-    excluded = set(decision["excluded"])
-    require(all(type(n) is int and 1 <= n <= len(pages) for n in excluded), "invalid page exclusion")
+    excluded = decision["excluded"]
+    require(type(excluded) is list and all(type(n) is int and 1 <= n <= len(pages) for n in excluded)
+            and excluded == sorted(set(excluded)), "invalid page exclusion")
     for page in pages:
         if "sensitive-pattern" in page["flags"] and decision["use"] != "reference":
             require(page["page"] in excluded, "exclude sensitive pages before publication")
@@ -142,7 +160,7 @@ def validate(decision, revision, report):
 
 def prepare(root, revision, use, until, evidence, exclude):
     report, _ = current(root, revision, catalog(root))
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     decision = {
         "purpose": POLICY, "revision": revision, "reviewed": now.date().isoformat(),
         "until": until.isoformat(), "use": use, "evidence": evidence,
@@ -226,7 +244,7 @@ def published(root, *, strict=True):
             decision = signed_decision(root, revision, report)
         except (KeyError, ValueError, TypeError, IndexError, OSError, Error) as exc:
             if strict:
-                raise Error(f"approval unavailable for {ascii(revision)}; review or revoke") from exc
+                raise Error(f"approval unavailable for {revision!a}. Review or revoke it.") from exc
             continue
         if decision["use"] != "reference":
             yield decision, report, draft
@@ -234,6 +252,7 @@ def published(root, *, strict=True):
 
 def signed_decision(root, revision, report):
     signed = parse(read(root, approval_path(revision), 8192))
+    require(type(signed) is dict and set(signed) == {"decision", "signature"}, "invalid approval record")
     decision = signed["decision"]
     verify_signature(canonical(decision), base64.b64decode(signed["signature"], validate=True))
     validate(decision, revision, report)
@@ -313,7 +332,7 @@ def run(root, args):
         revoke(root, args.revision)
         build(root)
     elif args.command == "build":
-        build(root)
+        build(root, fresh=args.fresh)
     elif args.command == "verify":
         enforce(audit(root))
         verify(root)

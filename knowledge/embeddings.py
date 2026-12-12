@@ -1,64 +1,18 @@
 """Local Ollama embeddings and a disposable cosine index in the existing SQLite cache."""
-import http.client
-import json
 import math
 import re
 import struct
 
-from .common import HEX, Error, canonical, parse, require, sha
+from .common import HEX, Error, canonical, require, sha
 from .extract import FLAGS
+from .ollama import identity, name, request
 
 DEFAULT_MODEL = "embeddinggemma"
 BATCH = 16
 MAX_DIM = 8192
 MAX_INPUT = 32000
 MIN_SCORE = 0.30
-OFFLINE = "Ollama is unavailable on 127.0.0.1:11434. Start Ollama or use keyword search."
 DRIFT = "The embedding model changed. Rebuild embeddings before searching."
-
-
-def request(endpoint, payload=None):
-    # Fixed numeric loopback only. No proxy, redirect, remote fallback or model download.
-    conn = None
-    try:
-        conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=90)
-        body = json.dumps(payload).encode() if payload is not None else None
-        conn.request("POST" if body else "GET", endpoint, body, {"Content-Type": "application/json"})
-        response = conn.getresponse()
-        require(response.status == 200, "Ollama rejected the request. Check the local embedding model and its context size.")
-        limit = 4 << 20
-        raw = response.read(limit + 1)
-        require(len(raw) <= limit, "Oversized Ollama response.")
-        data = parse(raw)
-        require(type(data) is dict and "error" not in data, "Invalid Ollama response.")
-        return data
-    except (OSError, http.client.HTTPException) as exc:
-        raise Error(OFFLINE) from exc
-    finally:
-        if conn is not None:
-            conn.close()
-
-
-def name(value):
-    require(type(value) is str and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._/-]{0,99}(:[a-zA-Z0-9._-]{1,64})?", value)
-            and "cloud" not in value.lower() and ".." not in value and "//" not in value,
-            "Choose an installed local embedding model.")
-    return value if ":" in value else value + ":latest"
-
-
-def identity(model):
-    models = request("/api/tags").get("models")
-    require(type(models) is list, "Invalid Ollama model list.")
-    found = [item for item in models if type(item) is dict and model in (item.get("name"), item.get("model"))]
-    require(len(found) == 1, "Embedding model not installed. Check ollama list and use its exact local name.")
-    digest = found[0].get("digest")
-    require(type(digest) is str and re.fullmatch(HEX, digest), "Missing local model digest.")
-    info = request("/api/show", {"model": model})
-    require(not any(item.get(k) for item in (found[0], info) for k in ("remote_host", "remote_model")),
-            "Remote embedding models are disabled.")
-    caps = info.get("capabilities")
-    require(type(caps) is list and "embedding" in caps, "Choose a local model with embedding capability.")
-    return digest
 
 
 def normalized(vector, dim=None):
@@ -129,7 +83,7 @@ def sync(db, rows, model=None, study=False, *, authorize):
         model = name(model)
         wanted = eligible(rows, study)
         require(wanted, "Approve at least one searchable passage before creating embeddings.")
-        digest = identity(model)
+        digest = identity(model, "embedding")
         same = old and (model, digest) == (old["model"], old["digest"])
     else:
         wanted = eligible(rows, old["study"])
@@ -156,7 +110,7 @@ def sync(db, rows, model=None, study=False, *, authorize):
     for offset in range(0, len(pending), BATCH):
         keys = pending[offset:offset+BATCH]
         if offset:
-            require(identity(model) == digest, DRIFT)
+            require(identity(model, "embedding") == digest, DRIFT)
         authorize(keys)
         vectors = embed(model, [rows[key]["text"] for key in keys], dim)
         dim = len(vectors[0])
@@ -165,7 +119,7 @@ def sync(db, rows, model=None, study=False, *, authorize):
             content = wanted[key]
             db.execute("insert into embeddings values (?,?,?,?)",
                        (key, content, blob, checksum(config, key, content, blob)))
-    require(identity(model) == digest, DRIFT)
+    require(identity(model, "embedding") == digest, DRIFT)
     db.execute("delete from embedding_config")
     db.execute("insert into embedding_config values (?,?,?,?)", (model, digest, dim, int(study)))
     return len(pending) + len(removed)
@@ -200,9 +154,9 @@ def rank(db, rows, question, study):
     require(all(stored.get(key) == content for key, content in eligible(rows, study).items()),
             "Some approved passages need embeddings. Update embeddings in Library or use keyword search.")
     require(not re.search(FLAGS["sensitive-pattern"], question), "Sensitive query withheld.")
-    require(identity(model) == digest, DRIFT)
+    require(identity(model, "embedding") == digest, DRIFT)
     target, = embed(model, [question], config["dimensions"])
-    require(identity(model) == digest, DRIFT)
+    require(identity(model, "embedding") == digest, DRIFT)
     scores = []
     for key, vector in vectors(db, rows, config, strict=False):
         score = sum(x*y for x, y in zip(target, vector, strict=True))

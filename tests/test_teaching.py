@@ -50,8 +50,9 @@ class Teaching(unittest.TestCase):
         experiment("", reference("inbox"))
         http.assert_not_called()
 
+    @patch("knowledge.ollama.identity", return_value="a" * 64)
     @patch("http.client.HTTPConnection")
-    def test_local_chat_including_invalid_citations(self, http):
+    def test_local_chat_including_invalid_citations(self, http, identity):
         response = http.return_value.getresponse.return_value
         response.status = 200
 
@@ -62,6 +63,7 @@ class Teaching(unittest.TestCase):
         reply('[{"kind":"evidence","text":"Limit the task.","source":1}]')
         text = answer(ROOT, "inbox", demo=True, model="lesson")
         self.assertIn("Limit the task. [1]", text)
+        identity.assert_called_once_with("lesson:latest", "completion")
         http.assert_called_once_with("127.0.0.1", 11434, timeout=30)
         self.assertEqual(http.return_value.request.call_args.args[:2], ("POST", "/v1/chat/completions"))
         for invalid in ('[{"kind":"evidence","source":99,"text":"fake"}]',
@@ -105,7 +107,7 @@ class Repository(unittest.TestCase):
     def test_ucf_controls(self):
         source = (ROOT / "docs/extracted/ucf-controls-001-042.md").read_text()
         appendix = source.split("## Appendix A.1: Control Library")[1].split("### Explicit control")[0]
-        titles = re.findall(r"^\| (CONTROL-\d{3}) \| (.*?) \|", appendix, re.M)
+        titles = re.findall(r"^\| (CONTROL-\d{3}) \| (.*?) \|", appendix, re.MULTILINE)
         controls = yaml.safe_load((ROOT / "templates/ucf-control-config.yaml").read_text())["controls"]
         self.assertEqual([f"CONTROL-{n:03}" for n in range(1, 43)], [k for k, _ in titles])
         self.assertEqual(titles, [(c["id"], c["title"]) for c in controls])
@@ -113,12 +115,12 @@ class Repository(unittest.TestCase):
     def test_vetted_tool_schema(self):
         schema = parse((ROOT / "templates/provenance-record.schema.json").read_bytes())
         validator = Draft202012Validator(schema)
-        tool = dict(record_version="1.0", asset_type="tool", asset_id="fixture", source_id="local",
-                    author="Reviewer", timestamp="2026-01-01T00:00:00Z", trust_level="Vetted",
-                    integrity_hash="sha256:" + "a" * 64, last_verified_at="2026-01-01T00:00:00Z",
-                    approval_ttl_expires_at="2026-01-02T00:00:00Z",
-                    signature=dict(algorithm="ed25519", value="YWJj", key_id="fixture"),
-                    scan_results=dict(hidden_instruction_scan="pass", cross_tool_shadowing_scan="pass"))
+        tool = {"record_version": "1.0", "asset_type": "tool", "asset_id": "fixture", "source_id": "local",
+                    "author": "Reviewer", "timestamp": "2026-01-01T00:00:00Z", "trust_level": "Vetted",
+                    "integrity_hash": "sha256:" + "a" * 64, "last_verified_at": "2026-01-01T00:00:00Z",
+                    "approval_ttl_expires_at": "2026-01-02T00:00:00Z",
+                    "signature": {"algorithm": "ed25519", "value": "YWJj", "key_id": "fixture"},
+                    "scan_results": {"hidden_instruction_scan": "pass", "cross_tool_shadowing_scan": "pass"}}
         self.assertTrue(validator.is_valid(tool))
         for field in ("approval_ttl_expires_at", "asset_id", "signature", "scan_results"):
             self.assertFalse(validator.is_valid({k: v for k, v in tool.items() if k != field}))
@@ -129,13 +131,22 @@ class Repository(unittest.TestCase):
 
     def test_local_links(self):
         files = [ROOT / "README.md", ROOT / "PLAN.md", *ROOT.glob("labs/*.md"),
-                 *ROOT.glob("knowledge/*.md"), *ROOT.glob("playbooks/*.md")]
+                 *ROOT.glob("labs/*.ipynb"), *ROOT.glob("knowledge/*.md"), *ROOT.glob("playbooks/*.md"),
+                 *ROOT.glob("templates/*.md"), *ROOT.glob("skills/*/SKILL.md")]
         for fp in files:
-            for link in re.findall(r"\]\(([^) ]+)\)", fp.read_text()):
-                if "://" in link or link.startswith("#"):
+            text = fp.read_text()
+            if fp.suffix == ".ipynb":
+                text = "\n".join("".join(c["source"]) for c in json.loads(text)["cells"]
+                                 if c["cell_type"] == "markdown")
+            for link in re.findall(r"\]\(([^) ]+)\)", text):
+                if "://" in link:
                     continue
                 path, _, anchor = link.partition("#")
-                target = fp.parent / path
+                target = fp.parent / path if path else fp
                 self.assertTrue(target.exists(), (fp, link))
                 if re.fullmatch("L[0-9]+", anchor):
-                    self.assertLessEqual(int(anchor[1:]), len(target.read_text().splitlines()))
+                    self.assertTrue(1 <= int(anchor[1:]) <= len(target.read_text().splitlines()), (fp, link))
+                elif anchor and target.suffix == ".md":
+                    headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
+                    slugs = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+                    self.assertIn(anchor, slugs, (fp, link))

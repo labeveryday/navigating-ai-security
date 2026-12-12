@@ -3,21 +3,18 @@ import io
 import os
 import sys
 import tarfile
-import unittest
 from unittest.mock import patch
 
-from knowledge import docker_worker as worker, extract, index, pipeline
+from knowledge import docker_worker as worker
+from knowledge import extract, index, pipeline
 from knowledge.common import Error, canonical, save, sha
 from knowledge.workspace import Workspace
-from tests import test_ingest
+from tests.fixtures import LibraryFixture
 
 
-class WorkerTests(unittest.TestCase):
+class WorkerTests(LibraryFixture):
     def setUp(self):
-        self.lib = test_ingest.Library()
-        self.lib.setUp()
-        self.addCleanup(self.lib.doCleanups)
-        self.root = self.lib.root
+        super().setUp()
         self.call = Workspace(self.root).dispatch
         sources = {n: sha(raw) for n, raw in worker.files().items()}
         probes = {n: sources[n] for n in ("_isolate.py", "extract.py", "docker_entry.py")}
@@ -52,12 +49,17 @@ class WorkerTests(unittest.TestCase):
                 worker.run("unstable-tag:latest", self.sample)
 
     def test_remote_context_is_rejected(self):
-        with patch.dict(os.environ, {"DOCKER_HOST": "tcp://example.invalid"}):
-            with self.assertRaises(Error):
-                worker.docker()
-        with patch.dict(os.environ, {"DOCKER_HOST": ""}), patch("subprocess.check_output", return_value="ssh://remote"):
-            with self.assertRaises(Error):
-                worker.docker()
+        with (
+            patch.dict(os.environ, {"DOCKER_HOST": "tcp://example.invalid"}),
+            self.assertRaises(Error),
+        ):
+            worker.docker()
+        with (
+            patch.dict(os.environ, {"DOCKER_HOST": ""}),
+            patch("subprocess.check_output", return_value="ssh://remote"),
+            self.assertRaises(Error),
+        ):
+            worker.docker()
         with patch.dict(os.environ, {"DOCKER_HOST": "unix:///local.sock"}):
             self.assertEqual(["docker", "--host", "unix:///local.sock"], worker.docker())
 
@@ -79,7 +81,7 @@ class WorkerTests(unittest.TestCase):
             self.assertTrue(self.call("library", {})["worker"])
             revision = self.call("stage", {"source": "example"})["revision"]
             self.assertFalse(index.search(self.root, "email"))
-            self.lib.sign(revision)
+            self.sign_review(revision)
             pipeline.approve(self.root, revision)
             index.build(self.root)
             index.verify(self.root)
@@ -93,7 +95,7 @@ class WorkerTests(unittest.TestCase):
 
     def test_worker_mismatches_hold_document(self):
         save(self.root, worker.PIN, canonical(self.record))
-        for bad in [dict(input="wrong"), dict(pages=[]), dict(tools={}), dict(warnings=[42])]:
+        for bad in [{"input": "wrong"}, {"pages": []}, {"tools": {}}, {"warnings": [42]}]:
             with patch.object(worker, "run", return_value=dict(self.response, **bad)):
                 with self.assertRaises(Error):
                     self.call("stage", {"source": "example"})

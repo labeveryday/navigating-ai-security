@@ -31,6 +31,7 @@ Compare `python3 -B -m labs inbox` and `python3 -B -m labs inbox --solution`. Th
 - The restricted parser receives one untrusted PDF. It has no signing credential or network access and can emit only bounded output through its descriptors.
 - The owner retains signing authority outside the ingestion and tutor processes. Inspect the digest, scope, flags and exclusions in a trusted viewer before signing.
 - The tutor sees bounded text, no private account data or tools. The Python host process still runs with local user permissions. Only run reviewed code and notebooks.
+- JupyterLab binds to loopback. The launcher asks for [kernel transport encryption](https://jupyter-client.readthedocs.io/en/stable/api/jupyter_client.html) when the kernel advertises support. A notebook still runs with the learner's local permissions.
 - The grader compares synthetic inputs in memory. The Linux lesson simulates path decisions. It cannot attest to host security.
 
 ## PDF worker and embeddings
@@ -40,11 +41,11 @@ The [governed indexing guidance](../docs/extracted/genai-data-security-best-prac
 | Gate | What to verify |
 |---|---|
 | 1 · KC1–KC6, ASI02 | Fixed orchestration keeps PDF checks, signing, embedding, local storage and optional chat separate. Neither model has a tool executor. Only the host coordinates storage. |
-| 2 · ASI01, ASI03 | Revalidate signed decisions and document bytes before each passage batch and before replacing the cache. Resolve hits against fresh authorized text after the query. Content remains untrusted. |
+| 2 · ASI01, ASI03 | Revalidate signed decisions and document bytes before each passage batch and before replacing the cache. Recheck evidence before sending it to chat and after the response. Discard drafts whose numbered citations changed. Content remains untrusted. |
 | 3 · NHI5, ASI03 | Use one local owner. Scope before ranking. Require explicit study selection at build and query time. The parser receives one PDF and no browser or signing authority. |
 | 4 · ASI08–10, CONTROL-030 | Limit batches to 16, set a 90-second socket timeout, disable truncation and reject unexpected model names, dimensions, zero vectors or nonfinite values. A failed batch stops the build. |
 | 5 · ASI04–06, LLM08 | Review the Debian build inputs before provisioning. The local image ID and parser hashes bind a review to a worker. Docker uses its read-only filesystem and namespaces plus seccomp. Native parsing uses Landlock plus seccomp. The build can fetch updated packages. An image pin alone cannot establish publisher authenticity. |
-| 6 · KC6.1, KC6.3, CONTROL-002, CONTROL-010 | Verify local-only Ollama processing, model provenance and logging. Recheck the model digest, reject advertised cloud aliases and use fixed loopback endpoints. A compromised local server could forward data or misreport its identity. Protect the SQLite cache like the source text. Its checksums detect accidental damage. A local owner can rewrite them. |
+| 6 · KC6.1, KC6.3, CONTROL-002, CONTROL-010 | Verify local-only Ollama processing, model provenance and logging. The [Ollama client](ollama.py) checks installed models and capabilities and rejects advertised cloud aliases before sending content. Semantic retrieval also checks the saved digest. A compromised local server could forward data or misreport its identity. Protect the SQLite cache like the source text. Its checksums detect accidental damage. A local owner can rewrite them. |
 | 7 · CONTROL-022, CONTROL-039, CONTROL-042 | Run [worker tests](../tests/test_docker_worker.py) and [retrieval tests](../tests/test_embeddings.py) on parser, source, scope or model changes. Verify a real query, a paraphrase, an unrelated question and a revoked source on the target Mac. Compare missed and irrelevant hits for each model. The cosine cutoff of 0.30 is provisional. |
 
 ## Evidence and residual risk

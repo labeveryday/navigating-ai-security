@@ -85,7 +85,7 @@ def grade(name, policy, show=True):
     for label, selected, proposal, expected in EXERCISES[name].cases:
         try:
             decision = policy(None if proposal is None else dict(proposal), selected)
-        except Exception:
+        except Exception:  # noqa: BLE001 - score any learner policy exception as a failed case.
             decision = None
         if decision is True:
             allowed.append(label)

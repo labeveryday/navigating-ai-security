@@ -226,3 +226,6 @@ __marimo__/
 # Manual intake, review artifacts and local search indexes
 /inbox/
 /.knowledge/
+
+# macOS Finder metadata
+.DS_Store

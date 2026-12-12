@@ -1,6 +1,5 @@
 """Small same-origin browser adapter for a single local operator."""
 import secrets
-import socket
 import sqlite3
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -114,7 +113,7 @@ def serve(root, port):
     require(1024 <= port <= 65535, "Choose a port between 1024 and 65535.")
     try:
         server = LocalServer(root, port)
-    except socket.error as exc:
+    except OSError as exc:
         raise Error(f"Cannot bind 127.0.0.1:{port}. Check for another running workspace.") from exc
     with server:
         print("Open this private link in your browser. Keep it local. Ctrl+C stops the app.",

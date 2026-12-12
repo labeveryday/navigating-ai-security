@@ -6,7 +6,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from .common import Error, MAX_TEXT, require, sha
+from .common import MAX_TEXT, Error, require, sha
 
 TOOLS = ("pdfinfo", "pdfdetach", "pdftotext")
 WORKER = Path(__file__).with_name("_isolate.py")
@@ -24,13 +24,14 @@ def toolchain():
     return {f.name: sha(f.read_bytes()) for f in [*files, Path(__file__)]}
 
 
-def invoke(directory, name, *args):
+def invoke(directory, name, *args, worker=WORKER):
     # The parser sees only a fixed name and an isolated byte snapshot.
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
             result = subprocess.run(
-                [sys.executable, "-IB", str(WORKER), "/usr/bin/" + name, *args],
-                cwd=directory, env={}, stdin=subprocess.DEVNULL, stdout=out, stderr=err, timeout=20,
+                [sys.executable, "-IB", str(worker), "/usr/bin/" + name, *args],
+                cwd=directory, env={}, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                timeout=20, check=False,  # Translate isolation and parser failures separately.
             )
         except subprocess.TimeoutExpired as exc:
             raise Error("parser-timeout") from exc
@@ -47,7 +48,7 @@ def invoke(directory, name, *args):
             raise Error("invalid-text-encoding") from exc
 
 
-def inspect(data):
+def inspect(data, *, worker=WORKER):
     require(data.startswith(b"%PDF-") and b"%%EOF" in data[-1024:], "invalid-pdf-envelope")
     require(not re.search(rb"/(?:S\s*/(?:JavaScript|Launch|SubmitForm|ImportData|GoToR)\b|RichMedia\b|AA\s*<<|OpenAction\s*<<)",
                           data), "active-content")
@@ -58,17 +59,17 @@ def inspect(data):
         warnings.append("inspect-open-action")
     with tempfile.TemporaryDirectory() as work:
         (Path(work) / "source.pdf").write_bytes(data)
-        info, warn = invoke(work, "pdfinfo", "source.pdf")
-        count = re.search(r"^Pages:\s+(\d+)\s*$", info, re.M)
+        info, warn = invoke(work, "pdfinfo", "source.pdf", worker=worker)
+        count = re.search(r"^Pages:\s+(\d+)\s*$", info, re.MULTILINE)
         require(count and 0 < int(count[1]) <= 500, "invalid-page-count")
         for field in ("Encrypted", "JavaScript"):
-            require(re.search(rf"^{field}:\s+no\s*$", info, re.M), "unsafe-" + field.lower())
-        require(re.search(r"^Form:\s+none\s*$", info, re.M), "interactive-form")
-        scripts, _ = invoke(work, "pdfinfo", "-js", "source.pdf")
+            require(re.search(rf"^{field}:\s+no\s*$", info, re.MULTILINE), "unsafe-" + field.lower())
+        require(re.search(r"^Form:\s+none\s*$", info, re.MULTILINE), "interactive-form")
+        scripts, _ = invoke(work, "pdfinfo", "-js", "source.pdf", worker=worker)
         require(not scripts.strip(), "embedded-script")
-        listing, warn2 = invoke(work, "pdfdetach", "-list", "source.pdf")
+        listing, warn2 = invoke(work, "pdfdetach", "-list", "source.pdf", worker=worker)
         require(listing.strip() == "0 embedded files", "embedded-attachment")
-        text, warn3 = invoke(work, "pdftotext", "-layout", "-enc", "UTF-8", "source.pdf", "-")
+        text, warn3 = invoke(work, "pdftotext", "-layout", "-enc", "UTF-8", "source.pdf", "-", worker=worker)
         if warn or warn2 or warn3:
             warnings.append("parser-warning")
     pages = text.removesuffix("\f").split("\f")
@@ -89,8 +90,12 @@ def describe(pages, existing):
     old_words = tokens(existing) if existing else set()
     entries, lines = [], ["# Local review draft", ""]
     for page, raw in enumerate(pages, 1):
-        flags = [key for key, pattern in FLAGS.items() if re.search(pattern, raw)]
         text = plain(raw).strip()
+        # Screen the original and the whitespace-normalized form used by retrieval.
+        # Control removal can join a split address or reveal an instruction.
+        normalized = " ".join(text.split())
+        flags = [key for key, pattern in FLAGS.items()
+                 if re.search(pattern, raw) or re.search(pattern, normalized)]
         if len(text) < 60 or text.count("\ufffd") > 3:
             flags.append("check-ocr-or-figure")
         words = tokens(text)

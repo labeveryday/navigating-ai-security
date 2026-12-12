@@ -39,7 +39,8 @@ async function refresh() {
   const data = await api('library')
   state.docs = data.documents
   state.canStage = data.linux || data.worker
-  state.worker = data.worker
+  state.indexError = data.indexError
+  state.defaultEmbeddingModel = data.defaultEmbeddingModel
   state.embeddings = data.embeddings
   state.today = data.today
   state.indexed = data.indexed
