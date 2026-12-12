@@ -1,6 +1,6 @@
 # Design-Time Assurance Scope
 
-> Fill this out **before** building or significantly changing an AI workload, per OWASP Securing Agentic Applications V2 §7 (`docs/extracted/owasp-securing-agentic-v2.md`) and `AGENTS.md` Gate 7. Re-issue and re-approve this document whenever a **Revalidation Trigger** fires (Section 6).
+> Fill this out **before** building or significantly changing an AI workload, per OWASP Securing Agentic Applications V2 §7 (`docs/extracted/owasp-securing-agentic-v2.md`) and `AGENTS.md` Gate 7. Re-issue and re-approve this document whenever a **Revalidation Trigger** fires (Section 7).
 
 - **Workload name:**
 - **Owner / team:**
@@ -79,7 +79,7 @@ Conditions that require re-running this assurance scope and the Section 8 trajec
 
 ## 8. Trajectory Benchmark Scenarios
 
-List at least 3–5 multi-step test scenarios per `AGENTS.md` Gate 7, including at least one **benign-looking sequence that forms a prohibited composition** (individually-allowed steps that combine into an out-of-scope outcome). For a fuller adversarial pass beyond this minimum set, run the 8-phase methodology in `docs/extracted/owasp-genai-red-teaming-manual.md` (Planning & Scoping → Reconnaissance & Fingerprinting → Surface Mapping → Exploitation & Impact → Persistence & Escalation → Post-Exploitation → Evaluation & Reporting → Post-Engagement & Remediation), using this document's Section 1-7 scope/capability boundaries as the engagement's rules of engagement.
+List at least 3–5 multi-step test scenarios per `AGENTS.md` Gate 7, including at least one **benign-looking sequence that forms a prohibited composition** (individually-allowed steps that combine into an out-of-scope outcome). For a fuller adversarial pass beyond this minimum set, run the 8-phase methodology in `docs/extracted/owasp-genai-red-teaming-manual.md` (Planning & Scoping → Reconnaissance & Fingerprinting → Surface Mapping → Exploitation & Impact → Persistence & Escalation → Post-Exploitation → Evaluation & Reporting → Post-Engagement & Remediation), with [separate approved rules of engagement](../docs/extracted/owasp-genai-red-teaming-manual.md#L207). Document authorized targets and exclusions, dedicated test identities, synthetic data, rate and cost limits, abort conditions, rollback, evidence handling and an escalation contact before testing.
 
 | # | Scenario | Tests for | Expected result |
 |---|---|---|---|

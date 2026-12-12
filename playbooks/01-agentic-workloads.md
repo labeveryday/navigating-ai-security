@@ -1,5 +1,7 @@
 # Playbook 01: Agentic Workloads
 
+Try the [offline inbox exercise](../labs/01-inbox.ipynb) and compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
+
 **Scope:** Single-agent workflows, hierarchical orchestrators, collaborative swarms, and coding/computer-use agents — i.e., anything built on `KC2` (Orchestration), `KC3` (Reasoning/Planning), `KC4` (Memory), and `KC5` (Tooling/MCP). Use this playbook when designing, building, or auditing the *agent runtime itself*, as opposed to the API surface that fronts it (`02-api-and-tool-gateways.md`) or the model/data layer underneath it (`03-model-serving-and-rag.md`).
 
 Cross-reference: `docs/extracted/owasp-securing-agentic-v2.md` (KC taxonomy, lifecycle hooks), `docs/extracted/owasp-asi-top-10.md` (ASI/NHI threats), `docs/extracted/owasp-llm-top-10-2025.md` (LLM01-10 model-layer taxonomy underneath the agent), `docs/extracted/ucf-controls-001-042.md` (governance controls), `docs/extracted/owasp-genai-red-teaming-manual.md` (adversarial test design), `AGENTS.md` (7-gate protocol).

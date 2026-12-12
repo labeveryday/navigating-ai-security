@@ -222,3 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .claude
+
+# Manual intake, review artifacts and local search indexes
+/inbox/
+/.knowledge/

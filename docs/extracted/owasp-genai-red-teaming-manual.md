@@ -1,6 +1,6 @@
 # GenAI Red Teaming Manual: A Practical Guide for Adversarial Testing of Generative AI Models & Systems
 
-> Source: `GenAI-Red-Teaming-Manual-v1.0_Oct26_01.pdf` — OWASP GenAI Security Project — Version 1.0, October 2026. Extracted faithfully from the source PDF (144 pages) for RAG/search purposes. Tables have been converted to Markdown; figures (diagrams) are noted by caption where the source page is a visual diagram rather than extractable text.
+> Source: `GenAI-Red-Teaming-Manual-no-attachments.pdf` — OWASP GenAI Security Project, v1.0, October 2026. The Markdown was extracted from the original 144-page manual. The local PDF was rebuilt from those pages without the eight embedded MathML files. Tables are represented in Markdown and diagram captions identify visual content.
 
 ## License and Usage
 

@@ -23,7 +23,8 @@ For each component, mark which of the three Lethal Trifecta legs it holds. **Any
 **Mitigation patterns for a FAIL row** (pick one, don't bolt on more HITL as the sole fix):
 - Remove one leg entirely (e.g., strip tool access from any component that parses untrusted input).
 - Split into a *Quarantined* component (untrusted input, no tools, no egress, structured output only) feeding a *Privileged* component (no direct untrusted input, full tool/egress access) — the CaMeL pattern.
-- Add layered deterministic egress controls (allowlist, signed execution artifact) **and** document HITL as a supporting, not sole, control — this is the weakest acceptable mitigation and should be the exception, not the default.
+
+Use deterministic egress controls and human review in support of either mitigation. Keep the row marked FAIL until the component loses one capability or the deployment is split.
 
 ## 3. Least-Agency Check
 

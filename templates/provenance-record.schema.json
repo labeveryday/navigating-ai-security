@@ -27,20 +27,23 @@
     },
     "asset_id": {
       "type": "string",
+      "pattern": "\\S",
       "description": "Stable identifier of the asset itself (tool name, MCP server URI, skill slug, memory key, document ID)."
     },
     "source_id": {
       "type": "string",
+      "pattern": "\\S",
       "description": "Identifier of the origin system or registry this asset came from (e.g. internal catalog ID, MCP registry URI, repository URL)."
     },
     "author": {
       "type": "string",
+      "pattern": "\\S",
       "description": "Identity (human, team, or publishing system) that authored or published this asset."
     },
     "timestamp": {
       "type": "string",
       "format": "date-time",
-      "description": "When this asset/version was created or published at the source."
+      "description": "Creation or capture time of this version. For a library decision this records the review snapshot time."
     },
     "trust_level": {
       "type": "string",
@@ -56,17 +59,20 @@
       "type": "object",
       "description": "Optional cryptographic signature over integrity_hash, for assets requiring non-repudiation (e.g. inter-agent messages, signed task descriptors).",
       "required": ["algorithm", "value", "key_id"],
+      "additionalProperties": false,
       "properties": {
         "algorithm": {
           "type": "string",
-          "examples": ["ed25519", "ecdsa-p256-sha256", "rsa-pss-sha256"]
+          "enum": ["ed25519", "ecdsa-p256-sha256", "rsa-pss-sha256"]
         },
         "value": {
           "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
           "description": "Base64-encoded signature bytes."
         },
         "key_id": {
           "type": "string",
+          "pattern": "\\S",
           "description": "Identifier of the signing key, resolvable against an attested registry."
         }
       }
@@ -83,6 +89,7 @@
     },
     "scan_results": {
       "type": "object",
+      "additionalProperties": false,
       "description": "Results of automated vetting performed before admission.",
       "properties": {
         "hidden_instruction_scan": {
@@ -110,7 +117,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^CONTROL-[0-9]{3}$"
+        "pattern": "^CONTROL-(00[1-9]|0[1-3][0-9]|04[0-2])$"
       },
       "description": "UCF control IDs this provenance record helps satisfy as auditable evidence (docs/extracted/ucf-controls-001-042.md)."
     },
@@ -119,5 +126,32 @@
       "description": "Free-text review notes. Must not contain instructions to be executed by any agent consuming this record."
     }
   },
+  "allOf": [
+    {
+      "if": {"properties": {"asset_type": {"enum": ["tool", "mcp_server", "skill", "agent_card", "prompt_template"]}}},
+      "then": {"required": ["asset_id", "approval_ttl_expires_at"]}
+    },
+    {
+      "if": {"properties": {
+        "asset_type": {"enum": ["tool", "mcp_server", "skill"]},
+        "trust_level": {"enum": ["System", "Vetted"]}
+      }},
+      "then": {
+        "required": ["scan_results", "signature"],
+        "properties": {"scan_results": {
+          "required": ["hidden_instruction_scan", "cross_tool_shadowing_scan"],
+          "properties": {
+            "hidden_instruction_scan": {"const": "pass"},
+            "cross_tool_shadowing_scan": {"const": "pass"},
+            "static_code_scan": {"enum": ["pass", "not_applicable"]}
+          }
+        }}
+      }
+    },
+    {
+      "if": {"properties": {"asset_type": {"const": "rag_document"}}},
+      "then": {"required": ["asset_id", "approval_ttl_expires_at", "tenant_scope"]}
+    }
+  ],
   "additionalProperties": false
 }

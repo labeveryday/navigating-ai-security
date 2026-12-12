@@ -1,0 +1,121 @@
+/* Guided rooms */
+main.learning{width:min(calc(100% - 76px),1180px);padding-top:28px}
+.room-path{display:flex;align-items:center;gap:11px;margin:0 0 24px}
+.room-tab{display:flex;gap:11px;align-items:center;color:#61766e;font-weight:600;font-size:14px;padding:7px 10px 7px 7px;border-radius:10px}
+.room-tab:hover{background:#e9f0eb}
+.room-tab[aria-current=step]{color:#0b5f4f;background:#e0efe7}
+.room-id,.answer-id,.tutor-icon,.trophy{display:grid;place-items:center;width:30px;height:30px;font-size:12px;border-radius:9px;background:#e6ece7;color:#49695e;flex:none;font-weight:700}
+.room-tab[aria-current=step] .room-id{background:#136b58;color:white}
+.finished .room-id{background:#d4eddd;color:var(--green)}
+.room-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr);gap:24px;align-items:start}
+.lesson-card,.tutor{min-width:0}
+.lesson-card{padding:clamp(23px,2.4vw,38px);scroll-margin-top:15px}
+.lesson-step .eyebrow{letter-spacing:1.6px;font-size:11px}
+.meter{display:flex;gap:6px;margin:11px 0 24px}
+.meter span{height:4px;flex:1;border-radius:6px;background:#e6ece7}
+.meter .now{background:#25957a}
+.meter .past{background:#11715c}
+.lesson-card h1{font-size:clamp(28px,2.35vw,37px);letter-spacing:-1.15px;line-height:1.17;outline:none}
+.lesson-card h2{font-size:19px;margin:24px 0 14px;letter-spacing:-.35px}
+.lesson-card>p{font-size:15.5px;line-height:1.57;margin:13px 0 18px;color:#435c54}
+.lesson-card .lead{font-size:16.5px;line-height:1.53}
+.messages{border:1px solid #d9e7e0;border-radius:12px;overflow:hidden;margin:21px 0}
+.scenario{padding:16px 19px;background:#edf7f1}
+.scenario .row{font-size:13px;color:#13664e;gap:8px}
+.scenario p{margin-top:6px;line-height:1.48;color:var(--ink);font-size:16px}
+.scenario+.scenario{background:#fffaef;border-top:1px solid #e7e6d8}
+.scenario+.scenario .row{color:#8a581b}
+.answers{display:grid;gap:10px}
+.answer{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #d4e0da;border-radius:11px;padding:12px 15px;font-size:15px;color:#203c35;font-weight:500}
+.answer-id{border-radius:7px;width:27px;height:27px;background:#f0f4f0}
+.answer svg{color:#8ba298;width:16px}
+.answer:hover,.answer.yes{background:#f0faf3;border-color:#63ab8f}
+.answer:hover .answer-id,.answer.yes .answer-id{background:var(--green);color:#fff}
+.answer.no{background:#fff9ee;border-color:#e9b66b}
+.step-feedback:empty,.lesson-foot:empty,.rule-output:empty{display:none}
+.step-feedback,.rule-output{margin-top:12px;scroll-margin-bottom:26px}
+.lesson-foot{border-top:1px solid var(--border);padding-top:18px;margin-top:25px;font-size:13px}
+.lesson-code{background:#142f2d;color:#cbf3df;border-radius:12px;font-size:14px;padding:19px 20px;line-height:1.7;margin:18px 0;tab-size:4}
+.trace{margin:10px 0}
+.trace code,.sample{display:block;margin:8px 0;font-size:14px}
+.rule-form{display:flex;gap:12px;flex-wrap:wrap}
+.rule-form .field{margin:0;flex:1;min-width:124px;max-width:100%}
+.rule-form select{font:14px ui-monospace,monospace}
+.rule-output{margin-top:22px}
+.checks,.tutor-refs{font-size:13px;margin:14px 0;color:var(--green)}
+.checks summary,.tutor-refs summary{font-weight:600}
+.test-row{margin-top:10px;padding:12px 0;border-top:1px solid var(--border);color:var(--ink)}
+.test-row code{display:block;color:#4b6259;margin:6px 0}
+.test-row .chip{margin:6px 6px 0 0}
+.btn.continue{margin:18px 0 4px;gap:14px;min-height:44px}
+.continue+.row{margin-top:16px}
+.earned{display:inline-block;background:#173a32;color:#a5f1c7;padding:8px 14px;border-radius:9px;margin:16px 0 6px;font-size:15px;max-width:100%}
+.trophy{width:50px;height:50px;background:#fff1cd;color:#925715;border-radius:15px;margin-bottom:22px}
+.trophy svg{height:26px;width:26px}
+.tutor{position:sticky;top:24px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:clamp(440px,calc(100dvh - 210px),610px);scroll-margin-top:14px}
+.tutor-top{padding:18px 19px;flex-wrap:nowrap;border-bottom:1px solid var(--border)}
+.tutor-top small{font-size:12px;margin-top:2px;color:#557369}
+.tutor-icon{width:39px;height:39px;border-radius:12px;background:#dff3e7;color:var(--green)}
+.tutor-icon svg{width:24px;height:24px}
+.tutor-top .plain{color:var(--muted)}
+.tutor-feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:19px 19px 4px;display:flex;flex-direction:column;gap:15px;align-items:flex-start}
+.tutor-feed>*{flex:none;max-width:100%;min-width:0}
+.tutor-feed p{font-size:14px;line-height:1.6;color:#2b4840}
+.tutor-suggestions{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;padding:12px 14px 0}
+.suggestion{background:#f5faf6;border:1px solid #d6e5db;border-radius:20px;padding:6px 10px;line-height:1.4;font-size:12px;color:#225c4a}
+.suggestion:hover{background:#dfefe6}
+.tutor-input{position:relative;margin:13px;display:flex;border:1px solid #c6d8cf;border-radius:14px;align-items:flex-end;padding:8px;gap:4px}
+.tutor-input:focus-within{outline:2px solid #87bea9}
+.tutor-input textarea{resize:none;font-size:14px;outline:0;border:0;padding:5px 4px;line-height:1.5}
+.tutor-send.btn{width:34px;min-height:34px;flex:none;padding:7px;border-radius:50%}
+.tutor-refs{margin:8px 0 0}
+.tutor-refs strong{display:block;margin:9px 0 4px}
+.tutor-refs small,.tutor-refs p{font-size:12.5px}
+.step-mark{color:#62786f;font-size:12px;margin:4px 0}
+.user-bubble{font-size:15px;border-radius:16px 16px 4px 16px;padding:11px 17px;background:#e0f0e7;justify-self:end;align-self:flex-end;max-width:85%;overflow-wrap:anywhere}
+.tutor .user-bubble{font-size:14px;padding:9px 13px}
+.conversation .exchange{border:0;box-shadow:none;background:transparent;padding:8px 0;gap:16px}
+.conversation .response{gap:8px}
+.conversation .excerpt{border:0;padding-top:4px}
+.conversation .excerpt+.excerpt{border-top:1px solid var(--border);padding-top:14px}
+.conversation .sticky{padding-bottom:16px}
+.mobile-help{display:none}
+@media(max-width:1200px){
+  main.learning{width:calc(100% - 46px)}.room-grid{gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr)}
+  .lesson-card{padding:23px}.lesson-card .lead{font-size:16px}.tutor-top{padding:15px}
+}
+@media(max-width:1010px) and (min-width:951px),(max-width:790px){
+  .room-grid{grid-template-columns:minmax(0,1fr)}
+  .tutor{height:490px;position:static}
+  .mobile-help{display:inline-flex;font-size:13px}
+  .tutor>.mobile-help{padding:0 0 15px}
+  .tutor-input textarea{font-size:16px}
+}
+@media(max-width:950px){
+  .brand{display:none}nav{width:100%;justify-content:space-between}
+}
+@media(max-width:650px){
+  main.learning{width:calc(100% - 26px);padding-top:13px}
+  .room-path{gap:6px;margin-bottom:13px}
+  .room-tab{flex:1;flex-direction:column;text-align:center;gap:5px;padding:7px 2px;font-size:12px;line-height:1.2}
+  .room-id{width:25px;height:25px;font-size:11px;border-radius:7px}
+  .lesson-card{padding:17px}.lesson-card h1{font-size:26px}
+  .lesson-card h2{font-size:17px;margin-top:17px}
+  .lesson-card p,.lesson-card .lead{font-size:14.5px;line-height:1.48}
+  .lesson-step .eyebrow{letter-spacing:.7px;font-size:10px}
+  .messages{margin:14px 0}.scenario{padding:13px 14px}
+  .meter{margin-bottom:19px}
+  .answer{font-size:14px;padding:10px;gap:10px}
+  .lesson-code{font-size:12px;padding:13px}
+  .btn.continue{font-size:14px}.mobile-help{font-size:12px}
+  .room-grid .link{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:620px){
+  .nav{font-size:11px;padding:7px 2px;min-width:0}
+  .nav:nth-child(4){flex-grow:1.45}
+  .progress{display:none}
+}
+@media(max-width:380px){
+  .nav{font-size:10px}.lesson-step .eyebrow{letter-spacing:.3px}
+  .room-tab{font-size:11px}
+}

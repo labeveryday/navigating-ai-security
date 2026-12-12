@@ -1,5 +1,7 @@
 # Playbook 03: Model Serving & RAG
 
+Try the [offline linux exercise](../labs/03-linux.ipynb) and compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
+
 **Scope:** The model/inference layer (`KC1`) and the retrieval/data layer that feeds it (`KC6.3` DB/RAG, and the persistence side of `KC4` Memory) — both hosted third-party model APIs and self-hosted inference infrastructure, plus vector stores and retrieval pipelines. Use this playbook when designing, building, or auditing *what the model is served from and what it retrieves*, as opposed to the agent loop built on top of it (`01-agentic-workloads.md`) or the network boundary around it (`02-api-and-tool-gateways.md`).
 
 Cross-reference: `docs/extracted/owasp-securing-agentic-v2.md` (`KC1` component, VM/runtime containment, trajectory assurance), `docs/extracted/ucf-controls-001-042.md` (`CONTROL-002`, `008`, `009`, `010` and related), `docs/extracted/owasp-asi-top-10.md` (`ASI06` memory/context poisoning), `docs/extracted/owasp-llm-top-10-2025.md` (`LLM08` Vector and Embedding Weaknesses, `LLM04` Data and Model Poisoning), `docs/extracted/genai-data-security-best-practices.md` (tiered architectural patterns for training pipelines, RAG/memory, and vector stores).
