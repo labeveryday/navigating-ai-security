@@ -5,10 +5,10 @@ import sys
 import time
 from datetime import date
 
-from labs import rooms
+from labs import rooms, workbook
 from labs.exercises import EXERCISES, experiment, reference, starter
 
-from . import assistant, docker_worker, index, pipeline
+from . import assistant, chat, docker_worker, index, ollama, pipeline
 from .common import Error, canonical, checked, require, sha
 from .embeddings import DEFAULT_MODEL
 from .inventory import catalog
@@ -47,10 +47,10 @@ def lessons():
         {"id": name, "title": lab.title, "task": lab.task, "question": lab.question,
          "room": rooms.public_room(name),
          "hints": lab.hints, "field": lab.field, "baseline": lab.baseline,
-         "notebook": f"{i:02d}-{name}.ipynb",
+         "notebook": workbook.BOOKS[name], "source": workbook.citation(name),
          "cases": [{"selected": selected, "proposal": proposal}
                    for _, selected, proposal, _ in lab.cases]}
-        for i, (name, lab) in enumerate(EXERCISES.items(), 1)
+        for name, lab in EXERCISES.items()
     ]
 
 
@@ -107,8 +107,27 @@ class Workspace:
         self.root = root
         self.preview = None
 
-    def dispatch(self, action, data):
+    def dispatch(self, action, data, *, on_text=None):
         root = self.root
+        if action == "models":
+            fields(data)
+            return ollama.chat_models()
+        if action == "threads":
+            fields(data)
+            return chat.threads(root)
+        if action == "thread":
+            fields(data, thread=str)
+            return chat.conversation(root, **data)
+        if action == "forget":
+            fields(data, thread=str)
+            chat.forget(root, **data)
+            return {}
+        if action == "search":
+            fields(data, scope=str, question=str)
+            return {"hits": chat.retrieve(root, data["scope"], data["question"], [])}
+        if action == "chat" and type(data) is dict and "history" not in data:
+            fields(data, thread=str, scope=str, model=str, question=str)
+            return chat.reply(root, **data, on_text=on_text)
         if action == "library":
             fields(data)
             docs = {doc["id"]: doc for doc in catalog(root).values()}
@@ -130,6 +149,16 @@ class Workspace:
         if action == "lessons":
             fields(data)
             return lessons()
+        if action == "workbook":
+            fields(data)
+            return [dict(case, messages=workbook.prompt(case["id"], case["injection"]))
+                    for case in workbook.curriculum()]
+        if action == "raw":
+            fields(data, model=str, system=str, user=str)
+            return ollama.raw_prompt(**data)
+        if action == "experiment":
+            fields(data, lesson=str, injection=str, model=str)
+            return workbook.run(**data)
         if action == "predict":
             fields(data, lesson=str, step=int, answer=int, rule=dict)
             return rooms.respond(data["lesson"], data["step"], data["answer"], data["rule"])
@@ -142,7 +171,7 @@ class Workspace:
             return teach(**data)
         if action in {"grade", "simulate"}:
             return practice(action, data)
-        if action in {"ask", "chat"}:
+        if action in {"ask", "chat"}:  # Legacy question-only lookups and Design.
             extra = {"history": list} if action == "chat" else {"design": bool}
             fields(data, question=str, scope=str, model=str, **extra)
             scope = data["scope"]

@@ -1,4 +1,4 @@
-import {api, btn, h, icon, main, state, select, chip, recentQuestions} from './ui.js'
+import {api, btn, h, icon, main, state, select, chip, recentQuestions, citation, notebookButton} from './ui.js'
 
 const storageKey = 'fieldbook.rooms.v1'
 const steps = ['Read the task','Predict the result','Build the rule','Earn the flag']
@@ -47,7 +47,7 @@ export function progress() {
   const count = state.lessons.filter(l => record(l).done).length
   const total = state.lessons.length
   document.querySelector('#progress').replaceChildren(
-    btn([h('div','row spread',h('strong','','Learning path'),icon('Challenges')),
+    btn([h('div','row spread',h('strong','','Policy practice'),icon('Challenges')),
       h('progress',{max:total,value:count,'aria-label':'Completed rooms'}),
       h('span','',count+' of '+total+' rooms complete')],()=>state.go('Learn'),'progress'))
 }
@@ -263,14 +263,14 @@ function completed(lab) {
   const index = state.lessons.indexOf(lab)
   const next = state.lessons.slice(index+1).concat(state.lessons.slice(0,index)).find(l=>!record(l).done)
   const flag = record(lab).flag
-  return [h('div','trophy',icon('Challenges')),title(next?'Room complete':'You completed the path'),
+  return [h('div','trophy',icon('Challenges')),title(next?'Room complete':'Policy practice complete'),
     h('code','earned',flag),h('p','lead',lab.room.takeaway || lab.room.principle),
     h('div','notice',h('strong','','Teach it back'),h('p','','Explain the rule to a teammate. Give one example it allows and one it blocks.')),
     h('p','',lab.room.incident),
     next?btn(['Next room · '+next.room.name,icon('right')],()=>changeRoom(next),'btn primary continue'):
       btn('Try an independent challenge',()=>{state.lab=lab.id;state.go('Challenges')},'btn primary continue','Challenges'),
     h('div','row',btn('Practice in Labs',()=>{state.lab=lab.id;state.go('Labs')},'btn','Labs'),
-      h('a',{className:'link',download:lab.notebook,href:'/labs/'+lab.notebook},icon('download'),'Notebook · '+lab.notebook))]
+      notebookButton(lab.notebook))]
 }
 
 export function learn() {
@@ -290,7 +290,7 @@ export function learn() {
     conversations.delete(lab.id)
     nextStep(0)
   },'link','reset') : null
-  const card = h('article','lesson-card panel',heading,meter,...content,
+  const card = h('article','lesson-card panel',heading,meter,...content,citation(lab.source),
     h('div','row spread lesson-foot',back,reset,canSave?null:h('small','','Progress is available in this tab only.')))
   main.replaceChildren(path(),h('div','room-grid',card,panel))
 }

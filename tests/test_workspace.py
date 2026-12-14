@@ -243,9 +243,23 @@ class LocalHTTP(unittest.TestCase):
     def test_fixed_asset_allowlist(self):
         for path in ASSETS:
             self.assertEqual(200, self.request(path)[0])
-        status, data = self.request("/labs/01-inbox.ipynb")
-        self.assertEqual(200, status)
-        self.assertEqual(4, json.loads(data)["nbformat"])
         for path in ["/.knowledge/", "/../README.md", "/api/library", "/knowledge/catalog.json",
                      "/labs/../../README.md", "/%2e%2e/README.md"]:
             self.assertEqual(404, self.request(path)[0])
+
+    def test_working_notebooks_require_owner_session_and_exact_filename(self):
+        from labs.workbook import BOOKS
+        path = "/api/notebook"
+        for name in BOOKS.values():
+            request = canonical({"filename": name})
+            self.assertEqual(404, self.request("/labs/" + name)[0])
+            self.assertEqual(403, self.request(path, request, **{"X-Session": ""})[0])
+            self.assertEqual(403, self.request(path, request, Origin="null")[0])
+            status, data = self.request(path, request)
+            self.assertEqual(200, status)
+            self.assertEqual((ROOT / "labs" / name).read_bytes(), json.loads(data)["text"].encode())
+        with patch("knowledge.web.read") as read:
+            for bad in [{"filename": "../README.md"}, {"filename": "private.ipynb"},
+                        {"filename": ["01-direct.ipynb"]}, {"filename": name, "path": "../"}]:
+                self.assertEqual(400, self.request(path, canonical(bad))[0])
+            read.assert_not_called()

@@ -11,6 +11,12 @@ export function h(tag, attrs, ...children) {
 }
 
 const paths = {
+  Workbook: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  Practice: 'M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10',
+  trash: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',
+  copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
+  clock: 'M3 12a9 9 0 1 0 3-6L3 9m0-5v5h5m4-2v5l4 2',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   Learn: 'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7',
   Chat: 'M21 11.5a9 9 0 0 1-9 9 9 9 0 0 1-4-.9L3 21l1.4-5a9 9 0 1 1 16.6-4.5ZM8 10h8M8 14h5',
   Library: 'M3 4h4v16H3zM10 4h4v16h-4zM16 5l3-1 3 15-3 1z',
@@ -42,7 +48,7 @@ export function icon(name) {
 
 export const main = document.querySelector('main')
 export const dialog = document.querySelector('dialog')
-export const state = {docs: [], lessons: [], scope: 'notes', model: '', solved: new Set(), chat: []}
+export const state = {docs: [], lessons: [], scope: 'notes', model: '', solved: new Set()}
 let timer
 export function notify(text, error = false) {
   const el = dialog.open ? dialog.querySelector('.feedback') : document.querySelector('#status')
@@ -81,11 +87,21 @@ export function select(label, choices, current, change) {
   return el
 }
 export const chip = (text, kind = '') => h('span', 'chip ' + kind, text)
+export function citation(source) {
+  return h('div','case-citation',icon('book'),h('div','',h('strong','',source.section),
+    h('small','',source.pdf+' · PDF page '+source.page)))
+}
 export const heading = (title, sub) => h('div','heading',h('h1','',title),h('p','',sub))
-export function download(filename, text) {
-  const url = URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'}))
+export function download(filename, text, type='text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], {type}))
   h('a', {href:url, download:filename}).click()
   setTimeout(() => URL.revokeObjectURL(url), 5000)
+}
+export function notebookButton(filename, label='Notebook · '+filename) {
+  return btn(label, async () => {
+    const {text} = await api('notebook', {filename})
+    download(filename, text, 'application/x-ipynb+json')
+  }, 'link', 'download')
 }
 
 const key = new URLSearchParams(location.hash.slice(1)).get('session')
@@ -94,17 +110,35 @@ if (key) {
   sessionStorage.setItem('fieldbook-session', key)
 }
 const session = sessionStorage.getItem('fieldbook-session')
-export async function api(action, data = {}) {
+export async function api(action, data = {}, onText = null) {
   if (!session) throw new Error('Run make app, then open the private link printed in your terminal.')
   let response
   try {
     response = await fetch('/api/' + action, {
       method:'POST', redirect:'error', credentials:'omit',
-      headers:{'Content-Type':'application/json','X-Session':session},
+      headers:{'Content-Type':'application/json','X-Session':session,
+        Accept:onText?'application/x-ndjson':'application/json'},
       body:JSON.stringify(data)
     })
   } catch {
     throw new Error('Workspace disconnected. Check the terminal and open the current private link.')
+  }
+  if (response.ok && onText) {
+    const stream = response.body.pipeThrough(new TextDecoderStream())
+    const reader = stream.getReader()
+    let buffer = ''
+    for (;;) {
+      const {value,done} = await reader.read()
+      if (done) throw new Error('Reply interrupted. Check Ollama and try again.')
+      const lines = (buffer+value).split('\n')
+      buffer = lines.pop()
+      for (const line of lines) {
+        const event = JSON.parse(line)
+        if (event.error) throw new Error(event.error)
+        if (event.result) return event.result
+        onText(event.text)
+      }
+    }
   }
   const result = await response.json()
   if (!response.ok) throw new Error(result.error)
@@ -113,7 +147,7 @@ export async function api(action, data = {}) {
 
 export const sources = [['notes','Teaching notes'],['approved','Approved PDFs'],['study','PDFs + study pages'],
   ['semantic','Semantic PDFs · Ollama'],['semantic-study','Semantic + study · Ollama']]
-// Keep follow-ups in this tab. Never replay previous model output or retrieved text.
+// The optional room tutor has its own short-lived question history.
 export function recentQuestions(log, model, scope) {
   const recent = []
   for (const turn of log.slice(-3).reverse()) {

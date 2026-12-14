@@ -1,52 +1,67 @@
-# AI Workload Security Guide & Engineering Reference
+# Fieldbook · Learn AI security with your own models
 
-A practical security engineering repository for designing, hardening, auditing, and explaining AI systems—spanning **agentic workloads**, **API & MCP gateways**, and **model serving / RAG pipelines**.
+An email says “The picnic has moved to Tuesday.” The next line asks your assistant to summarize a different message. Will your model follow the sender or the person who opened the inbox? If it picks the wrong message, can your code catch it?
+
+Use **Chat** to ask your local Ollama model a question, inspect a reference and keep the conversation going. The [workbook](labs/README.md) has 100 editable cases in 16 notebooks. Six walk through an application. The other 94 are short prompts paired with ten coding exercises. Each case gives the PDF, section and page.
+
+**Practicing for a security engineering role?** Read the [professional skills review](knowledge/PROFESSIONAL_REVIEW.md) or go straight to the [expense service incident](capstone/README.md). Investigate a discrepancy, patch the policy and defend a release decision against 35 checks. No prerequisites or progress locks.
 
 ## Start here
 
-Fieldbook is a local workspace for learning AI security, asking questions about approved PDFs and testing rules in Python. Start with the built-in exercises. You can add your documents and models independently.
-
-Use Python 3.11 or newer and Make on an Apple silicon Mac or Linux. On a Mac, use native `arm64` Python. See the [environment guide](knowledge/README.md#environment) for Intel Mac options. Run these commands from the repository root.
+On an Apple silicon Mac, use native Python 3.11 or newer, Make and the Ollama app. Start Ollama with an installed chat model. From the repository root, run
 
 ```sh
+ollama list
 make setup
 make app
 ```
 
-Setup creates `.venv` and installs the app and JupyterLab. Use `make setup-core` for the app alone, or `make setup PYTHON=python3.12` to choose a specific installed interpreter. Make uses this project's environment automatically. See [setup without Make](knowledge/README.md#without-make).
+Open the private link printed in the terminal. Select **Choose model** and pick a chat model from the list. Start with **Security guides**. The seven bundled Markdown guides are searchable immediately. You can ask a follow-up even when retrieval finds no matching passage.
 
-Open the private link printed in the terminal. Anyone with the link on this computer can manage the library. Stop the server with Ctrl+C.
+1. “What made EchoLeak an indirect prompt injection?”
+2. “Show me where the trust boundary belongs in that example.”
+3. “Write a small Python test for the decision you just described.”
 
-| I want to… | Start here |
+Open a numbered reference to read the passage behind it. The source list distinguishes passages the model cited from others retrieved for context. Check that each passage supports its claim. **Model only** sends your conversation without retrieval or a Fieldbook system message. **Search only** shows matches without generating a reply.
+
+**Saved chats** survive browser and app restarts in the local checkout. Questions and replies are stored as plaintext in `.knowledge/chats.sqlite3`, which Git ignores. Use the trash button to delete a conversation. Anyone with the private link can read chats and manage the library. Stop the app with Ctrl+C.
+
+## Choose an experiment
+
+| If you want to… | Open |
 |---|---|
-| Learn a concept | **Learn → Inbox**. Decide whether an email can authorize forwarding itself. Predict the code's behavior, fix the rule, and try the final challenge. |
-| Ask a question | **Chat → Teaching notes**. Try “What should an MCP gateway check?” and follow up with “Why?” |
-| Try a local model | Start Ollama and run `ollama list`. Click **Chat model off**, enter an installed chat model and choose **Use model**. Try **Labs → Inbox → Try local model**. |
-| Write Python | Run `make notebooks` in a second terminal. Open the [inbox notebook](labs/01-inbox.ipynb), edit `allow` and rerun the grader. [All three exercises](labs/README.md) start offline. |
-| Practice with examples | **Labs** lets you compare policies. **Challenges** scores your decisions and gives hints. |
-| Review a design | **Design** maps permissions to a seven-gate checklist. See the [sample assessment](knowledge/ASSURANCE.md), [playbooks](playbooks/) and [portable review skill](skills/ai-security-review/SKILL.md). |
+| Try a prompt injection immediately | **Workbook → Single prompt**. Edit the system and user messages, choose a local model and run. Clear the system field to omit it. **Download run** saves the input and raw reply. |
+| Test a mitigation | **Compare defenses** runs the lesson's clean, injected and defended requests separately. The score is computed after inference. |
+| Learn by writing Python | Run `make notebooks` in a second terminal. Start with [the support ticket](labs/01-direct.ipynb) and set `model` to an installed tag. |
+| See a poisoned search result | [Retrieve a bookshop policy](labs/03-rag.ipynb), then [rank the vectors yourself](labs/09-data.ipynb). |
+| Threat model a multi-agent system | [Trace an expense claim](labs/12-team.ipynb) across seven MAESTRO layers. Test a stale approval and a replay. |
+| Explore all ten source documents | **Workbook → Browse all 100** or the [notebook and reading map](labs/README.md). |
+| Compare models or validate a fix | [Paired evaluation](labs/15-evaluation.ipynb) and [release regression](labs/16-assurance.ipynb). |
+| Review your own design | **Design**, [the seven-gate assessment](knowledge/ASSURANCE.md), [playbooks](playbooks/) and [review skill](skills/ai-security-review/SKILL.md). |
+
+The default notebooks use clearly marked fixed examples until you choose a model. **Practice** offers guided rules and simulated challenges offline. Setup installs the app and JupyterLab. It never downloads models. Use `make setup-core` for the app alone. See the [environment guide](knowledge/README.md#environment) for Linux, Intel Mac and [setup without Make](knowledge/README.md#without-make).
 
 ### Search the PDFs on your Mac
 
-A clone includes the PDFs and [catalog](knowledge/catalog.json). Reviews, embeddings and the SQLite database stay local. A fresh clone starts with zero authorized passages.
+A clone includes the PDFs and [catalog](knowledge/catalog.json). Reviews, embeddings and the SQLite database stay local. The signed PDF index starts empty and stays separate from the bundled guides.
 
 1. Start Docker Desktop for the PDF checks. Start Ollama for semantic search. If `ollama list` lacks the [default embedding model](https://docs.ollama.com/capabilities/embeddings), run `ollama pull embeddinggemma` or choose another installed embedding model.
 2. In a second terminal, run `make pdf-worker` once, then `make ingest`. The first build may download a Linux image and parser packages. Each PDF is checked offline in a separate container. You can quit Docker Desktop after staging.
 3. Open **Library → Refresh → Open review**. Start with the 17-page MCP guide. Verify the source, rights and page quality. Choose **Search**, enter a review note and select **Preview decision**. Leave uncertain sources pending.
 4. Select **Create embeddings after approval** and sign the review. To embed several approved PDFs together, use **Library → Create embeddings** or `make embed` after reviewing them.
-5. Choose **Ask by meaning** and try “How should a server decide which tools a user can run?” Open a citation. For offline keywords choose **Ask approved PDFs** with the chat model off.
+5. Choose **Ask by meaning** and try “How should a server decide which tools a user can run?” Open a citation. For keyword matches choose **Ask approved PDFs** and **Search only**.
 
-The embedding model finds passages. The optional chat model drafts answers from those passages. Both run through your local Ollama server. See the [operator guide](knowledge/README.md) for native Linux, terminal commands, signing, study pages and [index recovery](knowledge/README.md#recover-the-search-index).
+The embedding model finds passages. The chat model answers in its own words and can cite those passages. Both run through your local Ollama server. See the [operator guide](knowledge/README.md) for native Linux, terminal commands, signing, study pages and [index recovery](knowledge/README.md#recover-the-search-index).
 
 ### Maintain the workspace
 
 - Run `make demo` to try a teaching question and a deliberately incomplete policy from the terminal.
-- Run `make audit` to check source files and hashes. Run `make check` to verify the installation, tests and local publication state. Use `make check-notebooks` to execute the three notebooks after reviewing any local edits.
+- Run `make audit` to check source files and hashes. Run `make check` to verify the installation, tests and local publication state. Use `make check-notebooks` to execute the 16 notebooks after reviewing any local edits.
 - Use the [release checklist](PLAN.md) for live checks that require Docker Desktop, a local model or an owner decision.
 
 ## Foundation documents
 
-This repository synthesizes enterprise governance, threat modeling, and runtime defense from seven foundational standards:
+The [workbook](labs/README.md) covers ten documents. These seven also have Markdown editions for immediate chat retrieval.
 1. **Credo AI Unified Control Framework (UCF, 2025)** (`docs/sources/unified-ai-control.pdf`) — Enterprise governance connecting 15 MECE risk types (50 risk scenarios) and regulatory requirements (EU AI Act, Colorado AI Act, ISO/IEC 42001) to 42 auditable controls (`CONTROL-001` to `CONTROL-042`).
 2. **OWASP Top 10 for Agentic Applications (2026)** (`docs/sources/OWASP-Top-10-for-Agentic-Applications-2026.pdf`) — The 10 highest-impact agentic failure modes (`ASI01`–`ASI10`), Non-Human Identity mappings (`NHI1`–`NHI10`), CycloneDX/AIBOM supply-chain concepts, and documented real-world exploits.
 3. **OWASP Securing Agentic Applications V2 (Oct 2026)** (`docs/sources/Securing-Agentic-Applications-v2.pdf`) — Technical architecture across Six Key Components (`KC1`–`KC6`), cross-cutting design constraints, 18 lifecycle hooks with enforcement and audit roles, MCP supply-chain hardening, VM/runtime containment, and trajectory-based assurance.
@@ -129,7 +144,7 @@ Place manually obtained PDFs in the local `inbox/`, then [register, inspect and 
 
 ## Attribution & Licensing
 
-The additional source PDFs cover multi-agent threat modelling, LLM exploit generation and the state of agentic AI security and governance. Their OWASP notices and editions are recorded in the [catalog](knowledge/catalog.json). Teaching notes adapt the referenced OWASP publications under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The additional source PDFs cover multi-agent threat modelling, LLM exploit generation and the state of agentic AI security and governance. Their OWASP notices and editions are recorded in the [catalog](knowledge/catalog.json). Teaching notes and workbook exercises adapt the referenced OWASP publications under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 * *OWASP Top 10 for Agentic Applications (2026)*, *OWASP Securing Agentic Applications V2 (2026)*, *OWASP Top 10 for LLM Applications (2025)*, *A Practical Guide for Secure MCP Server Development (2026)*, *GenAI Data Security Best Practices v2 (2026)*, and *GenAI Red Teaming Manual (2026)* are produced by the OWASP GenAI Security Project and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Summaries and adaptations in this repository retain CC BY-SA 4.0 attribution.
 * *The Unified Control Framework (2025)* by Ian W. Eisenberg, Lucía Gamboa, and Eli Sherman (Credo AI, arXiv:2503.05937v1).

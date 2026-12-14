@@ -7,6 +7,7 @@
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/app.css">
   <link rel="stylesheet" href="/learn.css">
+  <link rel="stylesheet" href="/chat.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -14,12 +15,13 @@
   <aside>
     <div class="brand"><img src="/icon.svg" alt="" width="40" height="40"><div>Fieldbook<small>AI SECURITY</small></div></div>
     <nav aria-label="Workspace"></nav>
+    <div id="recents"></div>
     <div id="progress"></div>
     <div class="local"><span></span> Local workspace</div>
   </aside>
   <div class="workspace">
     <header>
-      <div class="crumb"><span>Workspace</span><b>/</b><strong id="current">Learn</strong></div>
+      <div class="crumb"><strong id="current">Chat</strong></div>
       <div id="actions"></div>
     </header>
     <main id="main" tabindex="-1">

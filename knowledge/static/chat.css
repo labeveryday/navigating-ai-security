@@ -1,0 +1,137 @@
+/* Chat and navigation */
+:root{--side:248px;--paper:#fafbf9}
+aside{padding:26px 16px 19px}
+nav{margin:33px 0 18px;gap:4px}
+.nav,.new-chat{padding:11px 15px}
+.nav svg{width:19px;height:19px}
+#recents{display:flex;flex-direction:column;min-height:124px;flex:1;overflow:hidden;border-top:1px solid #35534d;padding:16px 0}
+.new-chat,.starter,.model-option,.source-row,.sources summary,.model-name,.thread,.turn-actions{display:flex;align-items:center;gap:10px}
+.new-chat{border:1px solid #42635a;border-radius:10px;font-size:14px;font-weight:600}
+.new-chat:hover,.thread:hover,.thread.selected{background:#264740}
+.saved-title{font-size:12px;color:#a1bdb3;font-weight:600;margin:24px 10px 8px}
+.thread-list,.model-list{overflow:auto}
+.thread{border-radius:9px;gap:2px;font-size:14px}
+.thread-title{padding:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#d1e4dd}
+.thread .plain{padding:9px;opacity:.6}
+.thread .plain:hover{opacity:1}
+.thread .plain svg,.copy svg{width:16px;height:16px}
+dialog .thread-title{color:var(--ink)}
+dialog .thread:is(:hover,.selected){background:var(--soft)}
+#progress{display:none}
+header{height:66px;border-bottom:0}
+.model span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.model svg{flex:none}
+.model-list{max-height:36dvh}
+.model-option,.source-row{width:100%;padding:12px 10px;border-radius:9px;overflow-wrap:anywhere}
+.model-option:hover,.source-row:hover,.copy:hover{background:#eaf3ed}
+.model-option svg,.source-row svg{color:var(--green);flex:none}
+.practice-menu{margin-bottom:20px}
+.mobile-chats{display:none}
+main.chat{max-width:780px;padding:0 0 12px}
+.welcome{min-height:calc(100dvh - 135px);display:flex;flex-direction:column;justify-content:center;padding:30px 0 10vh}
+.chat-intro{text-align:center;margin-bottom:27px}
+.mark{display:grid;place-items:center;margin:0 auto 20px;width:50px;height:50px;border-radius:16px;background:var(--green);color:#e0f9ed;transform:rotate(-6deg)}
+.mark svg{width:29px;height:29px;stroke-width:1.6}
+.chat-intro h1{font-size:clamp(30px,3.3vw,43px);line-height:1.16;letter-spacing:-1.55px;font-weight:600}
+.chat .composer{border-radius:22px;box-shadow:0 5px 22px #0736220c,0 2px 5px #07362208;border-color:#d0ded5}
+.chat .composer:focus-within{border-color:#8fb7a5}
+.chat .composer textarea{min-height:63px;resize:none;color:#17332d}
+.chat .picker select{background:#f2f6f2;border:0;border-radius:30px;cursor:pointer}
+.chat .send{width:39px;height:39px;padding:0;min-height:0;border-radius:50%}
+.search-only{font-size:13px;color:var(--muted);font-weight:500}
+.search-only:hover{color:var(--green)}
+.search-only svg{width:16px}
+.composer-note{text-align:center;font-size:12px;color:#63786f;margin-top:12px}
+.chat-prompts{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:30px}
+.starter{padding:10px 14px;border:1px solid var(--border);background:#fff;border-radius:22px;gap:7px;font-size:14px;color:#36554b}
+.starter svg{width:16px;color:var(--green)}
+.starter:hover{background:#f1f7f3;border-color:#90bca5}
+.dialogue{min-height:calc(100dvh - 78px);display:flex;flex-direction:column;justify-content:space-between}
+.dock{position:sticky;bottom:0;padding:10px 0;background:var(--paper)}
+.dialogue .composer{padding:13px 15px}
+.dialogue textarea{font-size:16px}
+.dialogue .composer textarea{min-height:48px}
+.transcript{padding:12px 0 20px}
+.turn{display:flex;flex-direction:column;align-items:flex-start;gap:13px;padding:16px 0;overflow-wrap:anywhere;font-size:16px}
+.question{align-self:flex-end;max-width:88%;background:#e8f2eb;border-radius:19px;padding:12px 18px;white-space:pre-wrap;margin-bottom:8px}
+.model-name{font-size:13px;font-weight:600;color:var(--green)}
+.streaming,.prose,.source-text{line-height:1.7;color:#233831;width:100%;font-size:16px}
+.streaming,.source-text,.prose p{white-space:pre-wrap}
+.streaming:after{display:inline-block;content:"";height:9px;width:9px;margin-left:5px;background:var(--green);border-radius:50%}
+.prose p{color:inherit}
+.prose>*+*{margin-top:12px}
+.prose h3{font-size:19px}
+.prose ul,.prose ol{padding-left:25px;margin-bottom:0}
+.prose li+li{margin-top:5px}
+.prose code{background:#e9efe9;border-radius:5px;padding:2px 5px;font-size:.89em}
+.snippet{background:#173430;color:#dbf9e9;padding:18px;border-radius:12px}
+.snippet .plain{float:right;color:inherit}
+.snippet .plain:hover{color:var(--green)}
+.cite{font-size:.8em;color:#0c6150;background:#ddf0e7;font-weight:600;border-radius:6px;padding:0 5px;vertical-align:2px}
+.cite:hover{background:#c1e2cf}
+.unknown-cite{color:#94600d}
+.turn-actions{width:100%;gap:8px;color:var(--muted);align-items:start}
+.turn-actions>small{margin-top:5px}
+.sources{font-size:13px}
+.sources[open]{flex:1}
+.sources summary{width:max-content;max-width:100%;padding:5px 8px;list-style:none;font-weight:600;color:var(--green)}
+.sources summary svg{width:15px;height:15px}
+.sources[open] summary svg:last-child{transform:rotate(180deg)}
+.sources summary::-webkit-details-marker{display:none}
+.source-row{font-size:14px;border-bottom:1px solid var(--border);font-weight:500;color:var(--ink)}
+.source-row small{margin-top:4px}
+.source-path,.source-text{overflow-wrap:anywhere}
+.source-text{font:inherit;line-height:1.65;background:var(--paper);padding:14px;border-radius:12px;max-height:52dvh;overflow:auto}
+.case-picker,.case-citation{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.case-picker select{flex:1 1 220px;text-overflow:ellipsis;font-size:14px}
+.case-citation{color:#3a6055;font-size:14px;align-items:start;margin:4px 0;flex-wrap:nowrap}
+.case-citation svg{flex:none}
+.case-citation>div{overflow-wrap:anywhere;min-width:0}
+.team-map{padding:14px 18px}
+.team-map p,.expected code{display:block;margin-top:8px}
+.expected,.team-map summary{color:var(--green);font-weight:600}
+.case-directory{max-height:56dvh;overflow:auto}
+dialog input[type=search]{width:100%}
+.lesson-title{padding:12px 0 6px}
+.lesson-title h1,.lesson-title p,.mitigation p{margin-top:10px}
+.lesson-title p{font-size:17px}
+.experiment-grid,.trials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.experiment-grid{overflow:hidden}
+.experiment-grid>div,.trial{padding:22px;display:grid;gap:10px;align-content:start;overflow-wrap:anywhere}
+.task-card{background:#eef6f1}
+.task-card p{white-space:pre-wrap;color:#344e47;margin-bottom:6px}
+.task-card svg{color:var(--green)}
+.edit-card textarea{min-height:105px}
+.trials{gap:12px}
+.trial,.mitigation{border:1px solid var(--border);border-radius:14px;background:white}
+.raw{background:#142f2d;color:#ddf8e8;padding:13px;border-radius:10px;overflow:auto;max-height:400px;white-space:pre-wrap}
+.workbook .trial{min-width:0;grid-template-columns:minmax(0,1fr)}
+.workbook .trial textarea{resize:vertical;line-height:1.5}
+.workbook .btn.active{background:#d8eee4;color:#174b40;border-color:#a5c9b8}
+.trial-prompt{font-size:14px;color:var(--green)}
+.trial-prompt pre{margin:4px 0 8px}
+.mitigation{padding:20px;background:#eef6f1}
+.mitigation .row{margin-top:14px;gap:22px;font-size:14px}
+.workbook .btn{overflow-wrap:anywhere}
+.workbook-next{padding-top:10px}
+@media(max-width:720px){.experiment-grid,.trials{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1080px){:root{--side:213px}}
+@media(max-width:950px){
+  :root{--side:0px}#recents{display:none}
+  aside{padding:9px 20px}nav{margin:0}.nav{padding:10px}
+  header{height:55px}
+  .mobile-chats{display:flex;gap:20px;justify-content:space-between;font-size:14px}
+  .welcome,.dialogue{min-height:calc(100dvh - 165px)}
+}
+@media(max-width:620px){
+  aside{padding:5px}.nav{padding:8px 3px}.dialogue .composer,.chat .composer{padding:12px}
+  .chat-intro h1{font-size:29px;letter-spacing:-1px;text-wrap:balance}
+  .welcome{padding:15px 0 7vh}.chat-prompts{gap:6px;margin-top:17px}
+  .starter{font-size:12px;padding:9px 10px}
+  .chat .search-only{font-size:12px;white-space:nowrap;padding:5px}
+  .chat .search-only svg{display:none}
+  .chat .picker select{padding-right:24px;max-width:43vw}
+  .chat .send{width:34px;height:34px}
+  .turn,.streaming,.prose{font-size:15.5px}
+  .composer-note{font-size:11px}
+}

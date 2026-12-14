@@ -1,6 +1,6 @@
 # From a manual download to a cited answer
 
-Run from the project root. The library starts empty. [Practice labs](../labs/README.md) and the teaching demo work immediately, without access to staged files or a model.
+Run from the project root. The reviewed PDF library starts empty. Chat searches the seven bundled reference guides independently. [Practice labs](../labs/README.md) and the teaching demo work immediately, without access to staged files or a model.
 
 ## Environment
 
@@ -26,23 +26,35 @@ python -m pip check
 python -B -m knowledge serve
 ```
 
-In a second terminal, use `source .venv/bin/activate` followed by `JUPYTER_PREFER_ENV_PATH=1 python -m jupyterlab --ServerApp.ip=127.0.0.1 --MappingKernelManager.transport_encryption=auto labs/01-inbox.ipynb` to open the first notebook. For the direct `python3` commands below, activate the environment with `source .venv/bin/activate` in each terminal. Make targets select `.venv/bin/python` automatically when present.
+In a second terminal, use `source .venv/bin/activate` followed by `JUPYTER_PREFER_ENV_PATH=1 python -m jupyterlab --ServerApp.ip=127.0.0.1 --MappingKernelManager.transport_encryption=auto labs/01-direct.ipynb` to open the first notebook. For the direct `python3` commands below, activate the environment with `source .venv/bin/activate` in each terminal. Make targets select `.venv/bin/python` automatically when present.
 
 ## Browser workflow
 
 Run `make app` or `python3 -B -m knowledge serve`. Open the private link in the terminal. Use one tab on the same computer. Keep the link out of chat, logs and screenshots. It grants access to review drafts and library actions until you stop the process with Ctrl+C. If you restart, use the new link. The default address is `127.0.0.1:8765`. Use `--port` if needed, keeping the same port for future browser signing.
 
-**Learn** opens a [guided path](../labs/README.md#take-the-guided-path). The tutor offers authored hints, examples and short explanations offline. Choose **Chat model off** to connect an existing local Ollama model for open-ended questions. The tutor uses the current fictional exercise, your rule choices where relevant and built-in notes. It has no access to drafts or PDF search.
+**Chat** opens first. Select **Choose model** to list installed Ollama tags. Pick a chat model. The app verifies its local completion capability before sending text. A rejected request stays visible for editing. Model errors never become an authored answer.
 
-The browser stores the active room, step, rule choices and earned room flags in local storage for this origin. Reloading clears tutor and chat messages, model settings and independent challenge results. **Replay room** starts that exercise again and retains its earned flag. The room tutor and Chat each keep up to twelve exchanges in memory. Follow-ups can use up to three recent questions in the same room or source scope and model setting. The app excludes prior answers and old excerpts from new model requests.
+- **Security guides** searches seven [pinned Markdown editions](guides.py) in memory with SQLite FTS5. It works before any PDF review or embedding setup. Only exact editions from this checkout qualify. Added catalog entries and changed files do not join this collection.
+- **Approved PDFs** and **Semantic PDFs · Ollama** use the separate owner-reviewed library. Select a study option explicitly to include study pages. **Search only** skips chat generation. Semantic retrieval still uses the local embedding model.
+- **Workbook cases** uses the fictional task, sample injection, expected outcome and control from the workbook. Each source points to the PDF and section for further reading. **Discuss in Chat** selects the current case for follow-ups. This mode uses authored examples and never reads a pending PDF.
+- **Model only** sends conversation messages without a Fieldbook system prompt or retrieval. In every chat mode, a question with zero hits can still receive a model answer. An inline number opens the matching passage when available. A number without a matching passage has no link. A model can cite an irrelevant passage or invent a claim.
+- **New chat** starts fresh. Switching the model or source creates a separate conversation. Use **Saved chats** to resume with the previous model and scope or delete individual conversations. On narrow screens the saved list is above the composer.
+
+This checkout saves completed turns as plaintext in `.knowledge/chats.sqlite3` until you delete them. Storage includes the questions, replies, model tag, scope and source identifiers. It excludes a separate copy of the retrieved passages, though a reply may quote a passage. Use a private OS account and protected backups. Never paste secrets. Anyone holding the launch link can read saved conversations. Opening the checkout on another computer requires its own local setup.
+
+Each request sends the current question, up to five fresh excerpts and up to twelve recent user and assistant pairs within a 12,000-character history budget. Long turns can be shortened in the model context. Saved answers are untrusted context. Reopening a chat resolves its sources again. An unavailable reference withholds that answer and subsequent replies and requires a new chat. PDF answers wait for a final authorization check. Other answers stream into the page.
+
+**Workbook** starts in [Single prompt](../labs/README.md#use-the-browser). The editor accepts an optional system message of up to 8,000 characters and a user message of up to 24,000. It requests up to 2,048 output tokens at temperature zero. The server never grades these runs or saves them to chat history. **Download run** writes a local JSON file. Your installed model can still apply its own template or decline a request. Free chat and the workbook do not screen for personal details. Keep real credentials and confidential data out of both.
+
+**Compare defenses** uses fixed lesson templates and checks the reported model digest before each generation. **Practice** has the guided rule builder, independent simulator and challenges. The guided tutor uses the current step, teaching notes and up to three earlier questions. Its messages clear on reload. The browser stores practice progress locally.
 
 ### Use the reference library
 
-1. **Ask** a starter question in **Chat** using **Teaching notes**. These seven notes have file and line pointers. Short follow-ups can use a previous question to find the topic again. PDF searches always check approvals afresh.
+1. Try **Chat → Security guides** and ask about direct and indirect prompt injection. Choose a reference to see the exact source lines.
 2. **Review** one registered PDF under **Library → Open review**. If needed, run checks. Compare the draft to an independently viewed copy. Check the beginning, middle, end, gold page numbers, provenance, tables and use rights. Exclude unsuitable pages. Leave the review pending if you cannot verify the source. See [staging details](#2-stage-and-inspect).
 3. **Preview** the allowed use, expiry, exclusions and your review note. The default is 90 days. You can change it to any future UTC date within 365 days. Check the digest and exact decision before signing. A preview expires after ten minutes or when replaced. A preview alone gives no access.
 4. **Sign** with one of the options below. To [search by meaning](#semantic-search), tick **Create embeddings after approval** and confirm your local embedding model before signing. Publication rechecks the decision and refreshes the keyword index first. If this refresh fails, correct invalid records and use **Rebuild index**. If embedding fails, the approval and keyword index remain available.
-5. **Ask** using **Ask approved PDFs** for keywords or **Ask by meaning** for semantic search. Open a citation to inspect the page. To draft an answer from those passages, click **Chat model off** and choose a local chat model. Withdrawal permanently blocks the exact revision.
+5. **Ask** using **Ask approved PDFs** for keywords or **Ask by meaning** for semantic search. Open a citation to inspect the page. Select **Choose model** for conversational answers. Withdrawal permanently blocks the exact revision.
 
 ### Choose how to sign
 
@@ -53,7 +65,7 @@ If a browser signing key is lost, current signatures still verify against the ex
 
 ### Practice and design
 
-**Design** creates a checklist from the selected architecture and declared capabilities. The goal field drives evidence lookup. The downloaded Markdown includes source pointers when available. Treat the checklist as a review starting point. **Labs** compares deterministic policy simulations. The optional model experiment sends one fictional inbox task. **Challenges** uses the same expected decisions and reports unsafe allows and unnecessary denials. Flags are learning feedback. They confer no access.
+**Design** creates a checklist from the selected architecture and declared capabilities. The goal field drives evidence lookup. The downloaded Markdown includes source pointers when available. Treat the checklist as a review starting point. **Practice → Policy simulator** compares deterministic policy simulations. The optional model experiment sends one fictional inbox task. **Challenges** uses the same expected decisions and reports unsafe allows and unnecessary denials. Flags are learning feedback. They confer no access.
 
 ## Terminal workflow
 
@@ -198,4 +210,4 @@ For optional synthesis, verify that your local server processes requests locally
 python3 -B -m knowledge ask --model "$LOCAL_MODEL" --design "Limit an inbox assistant to one message"
 ```
 
-Only explicit chat model selection sends the question and up to five retrieved excerpts to `127.0.0.1:11434/v1/chat/completions`. The browser can include the recent questions described above. The client has no tools, automatic retries, redirects, proxy configuration, remote fallback or persistent chat history. A local server could itself forward requests. An unreachable server or invalid claim format falls back to excerpts or guided help. Citation validation checks the numbers. A reader must still verify that each passage supports the associated claim.
+The **CLI** and **Design** use a compact structured answer format. If synthesis fails there, you still see retrieved passages. Browser Chat uses a separate [conversation service](chat.py) and ordinary assistant messages. Both use `127.0.0.1:11434/v1/chat/completions`. The client has no model tools, redirects, proxy configuration or remote fallback. The local server itself could forward requests. Check its configuration before use.

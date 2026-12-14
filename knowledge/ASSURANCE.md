@@ -18,7 +18,7 @@ Compare `python3 -B -m labs inbox` and `python3 -B -m labs inbox --solution`. Th
 
 | Gate | Implementation and limit | Evidence |
 |---|---|---|
-| 1 · Architecture | Fixed workflow (`KC2.1`), optional local model (`KC1`), no autonomous planner (`KC3`), transient context (`KC4.1`), retrieval helper (`KC5`), local HTTP, SQLite and isolated parsing (`KC6.1`, `KC6.3`, `KC6.5`). | [Control matrix](../templates/capability-control-matrix.md) and assessment below |
+| 1 · Architecture | Fixed workflow (`KC2.1`), optional local model (`KC1`), no autonomous planner (`KC3`), bounded context with owner-local saved chat history (`KC4`), retrieval helper (`KC5`), local HTTP, SQLite and isolated parsing (`KC6.1`, `KC6.3`, `KC6.5`). | [Control matrix](../templates/capability-control-matrix.md) and assessment below |
 | 2 · Authority | Questions enter bounded retrieval. PDFs and model text remain untrusted. The CLI checks decision signatures, expiry and citation IDs outside the model (`ASI01`, `LLM01`, `LLM05`). | [Approval checks](pipeline.py) and [output validation](assistant.py) |
 | 3 · Identity | Owner signature, local OS account and invocation scope. One learner with no delegated tokens, subagents or shared service keys (`ASI03`, `ASI07`, `NHI2`, `NHI5`). | Tests for invalid signatures, expired grants and replay |
 | 4 · Runtime | No model tool executor or automatic memory store. Validate embedding batches and allow at most one chat completion per question. The CLI has no retry loop or multi-session behavioral circuit breaker (`ASI08–10`). | Mock HTTP responses, excerpt fallback and tests for zero calls |
@@ -56,11 +56,11 @@ PDF screening is heuristic. The owner reviews fidelity and license, checks impor
 
 ## Browser boundary
 
-The [HTTP adapter](web.py) and [workspace operations](workspace.py) serve one operator on loopback. The model cannot invoke the adapter. The owner can review unpublished drafts through a separate, authenticated page reader. Only signed, in-scope passages may enter PDF search or inference. The built-in notes remain a separate corpus.
+The [HTTP adapter](web.py) and [workspace operations](workspace.py) serve one operator on loopback. The model cannot invoke the adapter. The owner can review unpublished drafts through a separate, authenticated page reader. Only signed, in-scope passages may enter PDF search or inference. The built-in notes, pinned Markdown guides and fictional workbook cases are separate collections.
 
 | Gate | Browser control and limits |
 |---|---|
-| 1 · KC1–KC6, ASI02 | The tab holds transient questions and challenge progress. A fixed set of handlers performs retrieval, review and simulation. The model has no browser session, signing key or tools. |
+| 1 · KC1–KC6, ASI02 | The browser can request saved chats for one local owner and holds transient challenge progress. A fixed set of handlers performs retrieval, review and simulation. The model has no browser session, signing key or tools. |
 | 2 · ASI01, ASI03, LLM05 | Reject unexpected fields and duplicate keys. Display untrusted text without interpreting markup. Preview canonical bytes, bind submission to the current digest, validate the signature and recheck the revision before publication. |
 | 3 · ASI03, NHI2, NHI5 | A random per-launch session authorizes local operations. Treat it as an owner credential. Before a public key exists, its holder can enroll the first key by proving possession. Subsequent approvals must verify against the pinned key. No user delegation. |
 | 4 · ASI08–10, CONTROL-030 | One active operation, bounded requests, explicit withdrawals and a single ten-minute approval preview. Staging failure closes access. Stop the server to end the session. No multi-user rate limiter or incident automation. |
@@ -74,6 +74,24 @@ Revocation blocks subsequent retrieval. An operator may still have copies of ear
 
 The [room engine](../labs/rooms.py) runs a fixed comparison on fictional proposals. A learner chooses field values from an allowlist. The browser renders equivalent Python for study. The server validates the choices, scores both valid and prohibited cases and checks a passing rule again before issuing the final flag. The [tutor](tutor.py) can explain a result but has no grading or execution authority (`KC2.1`, `ASI01`, `ASI05`, `CONTROL-022`).
 
-Room progress in local storage is cosmetic and editable. It grants no privileges. Questions stay in tab memory. The browser scopes recent questions to the same lesson or corpus and model selection. Bound history to three questions and treat each one as untrusted. Retrieve fresh evidence, exclude previous answers from prompts and withhold sensitive-pattern inputs from inference (`KC4.1`, `ASI06`, `LLM08`). The pattern check can miss sensitive data. Use fictional tasks only.
+Room progress in local storage is cosmetic and editable. It grants no privileges. The guided tutor keeps up to three questions in tab memory for the same lesson and model. It retrieves fresh evidence, excludes previous answers from prompts and withholds sensitive-pattern inputs (`KC4.1`, `ASI06`, `LLM08`). This filter is specific to the guided tutor. Free chat and one-shot workbook runs accept arbitrary message topics. Keep credentials and personal data out of prompts.
 
 The [room tests](../tests/test_rooms.py) enumerate every rule combination, verify the behavior of the starter, and exercise false approvals, false denials, stale selections, invalid citations and unavailable evidence. Rerun after any changes to lessons, model prompts, history, scope, controls or scoring.
+
+## Saved chat and workbook
+
+These controls apply to the [conversation path](chat.py) and [workbook runner](../labs/workbook.py). Design, CLI evidence lookups and the optional room tutor keep their own compact response formats.
+
+The [professional review](PROFESSIONAL_REVIEW.md) records findings and follow-up work. The default workbook editor makes a single ungraded request. An empty system field removes that message. It returns partial content, finish metadata and any action proposals as inert data. A separate comparison uses three or four requests and binds them to the model digest reported at the start. Only completed chat turns enter SQLite. Every notebook download requires the same owner credential as chat.
+
+| Gate | Control and residual risk |
+|---|---|
+| 1 · KC1–KC6, ASI02 | One Ollama chat completion per turn. The application retrieves sources in a fixed sequence. The model has no planner, tools, signing authority or external action path. Workbook comparisons use three or four independent calls. Single prompt uses one. |
+| 2 · ASI01, LLM01, LLM05 | The server builds fixed roles. Untrusted excerpts belong to the current user message. The browser renders text and a limited set of inert Markdown elements. Only in-range numbers link to retrieved entries. Neither a valid number nor a confident reply proves support. |
+| 3 · ASI03, NHI5 | One trusted OS account and one launch credential. A saved thread fixes its scope and local model tag. The holder of the current link can access all saved chats. No delegated identities, shared users or model credentials. |
+| 4 · ASI08–10, CONTROL-030 | Input, history, output, socket and token limits bound each request. A tool call, invalid response or interrupted stream cannot become a completed turn. Partial generated text can appear before a stream failure. PDF answers are buffered pending revalidation. |
+| 5 · ASI04–06, LLM08 | Seven pinned text editions form a separate classroom corpus. PDF references resolve against signed current passages, including historical dependencies. Unavailable sources stop continuation. Old model replies are untrusted context for an explicitly resumed conversation and never enter the search index. An injected instruction can still influence later text. Start a new chat to isolate a new task. |
+| 6 · CONTROL-002, CONTROL-008, CONTROL-010 | SQLite lives in a private local directory. Answers may contain quoted material. Storage is plaintext and has no protection against tampering by the OS owner. Use protected storage, avoid private data, and delete chats when finished. Model tags can point to changed builds. Verify weights independently for repeatable evaluations. |
+| 7 · CONTROL-022, CONTROL-039, CONTROL-042 | [Chat tests](../tests/test_chat.py) cover restart, deletion, isolation and withdrawal. [Workbook tests](../tests/test_workbook.py) check references, controls and model boundaries. Revalidate on source, model, prompt, history or permission changes. On suspected contamination stop the local service, review stored copies and remove affected threads. |
+
+Withdrawal withholds future display and reuse of affected answers. It cannot erase an earlier copy from a backup, browser, notebook or model log. Delete the saved thread separately. The classroom answer keys measure these synthetic tasks only. Production authorization needs its own independent source of truth.

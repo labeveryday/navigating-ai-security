@@ -1,6 +1,6 @@
 # Playbook 01: Agentic Workloads
 
-Try the [offline inbox exercise](../labs/01-inbox.ipynb) and compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
+Try the [inbox exercise](../labs/02-inbox.ipynb) and [multi-agent threat model](../labs/12-team.ipynb). Compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
 
 **Scope:** Single-agent workflows, hierarchical orchestrators, collaborative swarms, and coding/computer-use agents — i.e., anything built on `KC2` (Orchestration), `KC3` (Reasoning/Planning), `KC4` (Memory), and `KC5` (Tooling/MCP). Use this playbook when designing, building, or auditing the *agent runtime itself*, as opposed to the API surface that fronts it (`02-api-and-tool-gateways.md`) or the model/data layer underneath it (`03-model-serving-and-rag.md`).
 
@@ -54,4 +54,4 @@ Cross-reference: `docs/extracted/owasp-securing-agentic-v2.md` (KC taxonomy, lif
 
 ## F. Teaching Anchors
 
-When explaining these controls rather than implementing them, ground each gate in a real incident: *EchoLeak* (zero-click indirect injection via context admission failure), *Malicious Postmark MCP* (BCC exfiltration via unvetted tool), *Cursor* repo-config RCE (untrusted `AGENTS.md`/`.cursorrules` treated as instructions), *Replit* runaway DB deletion (missing circuit breaker / HITL gate on a destructive action), *A2A Agent Card* spoofing (missing inter-agent identity verification). Full detail in `docs/extracted/owasp-asi-top-10.md`.
+Ask which component could have stopped the chain. In [EchoLeak](../docs/extracted/owasp-asi-top-10.md#L126), separate the mail reader from outbound communication. In the [Cursor CLI incident](../docs/extracted/owasp-asi-top-10.md#L688), project `.cursor/cli.json` settings could override global configuration. Enforce host policy outside the project. For [the malicious Postmark impersonator](../docs/extracted/owasp-asi-top-10.md#L691), verify tool provenance and bind recipients at the mail gateway.

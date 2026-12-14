@@ -40,8 +40,7 @@ function semanticPanel(searchable) {
     modal('Semantic search',form,start)
   },'btn','cpu')
   const ask = ready ? btn('Ask by meaning',()=>{
-    state.scope = searchable?'semantic':'semantic-study'
-    state.go('Chat')
+    state.newChat(searchable?'semantic':'semantic-study')
     main.querySelector('textarea').focus()
   },'btn primary','Chat') : null
   return h('section','panel pad row spread semantic-panel',
@@ -86,8 +85,7 @@ export function library() {
   const searchable = state.docs.some(d => d.state === 'approved-search')
   const study = state.docs.some(d => d.state === 'approved-study')
   const ask = state.indexed && (searchable || study) ? btn(searchable?'Ask approved PDFs':'Ask with study pages',()=>{
-    state.scope = searchable?'approved':'study'
-    state.go('Chat')
+    state.newChat(searchable?'approved':'study')
     main.querySelector('textarea').focus()
   },'btn','Chat') : ''
   main.replaceChildren(heading('Library','Only signed, current approvals can supply PDF excerpts.'),
@@ -239,7 +237,7 @@ async function finish(action, data, embedding = null) {
     (result.passages === 1 ? ' passage' : ' passages') + ' in the index.')
   function notifyAfter(message, failed = false) {
     dialog.close()
-    state.chat = []
+    state.clearPDFChat()
     state.designResult = null
     return run(async () => {
       await state.refresh()

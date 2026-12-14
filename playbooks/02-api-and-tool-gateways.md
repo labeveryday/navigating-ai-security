@@ -1,6 +1,6 @@
 # Playbook 02: API & Tool Gateways
 
-Try the [offline gateway exercise](../labs/02-gateway.ipynb) and compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
+Try the [gateway exercise](../labs/04-gateway.ipynb) and [MCP argument checks](../labs/10-mcp.ipynb). Compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
 
 **Scope:** Both directions of agent-facing network traffic — (1) **inbound** APIs/endpoints that accept requests *from* agents or other automated bot clients, and (2) **outbound** MCP proxies / tool gateways that mediate what an agent runtime (`KC5`, `KC6.1`) is allowed to call *out* to. Use this playbook when designing, building, or auditing the network boundary around an agent, as opposed to the agent's internal reasoning/memory (`01-agentic-workloads.md`) or the model/data layer (`03-model-serving-and-rag.md`).
 
@@ -48,4 +48,4 @@ Cross-reference: `docs/extracted/owasp-securing-agentic-v2.md` (`KC6.1` API acce
 
 ## F. Teaching Anchors
 
-Ground gateway controls in real incidents: *Malicious Postmark MCP* (an unvetted, ungated outbound MCP tool enabling BCC exfiltration — Section A), *A2A Agent Card spoofing* (missing inter-agent identity verification — Section D). Full detail in `docs/extracted/owasp-asi-top-10.md`.
+Compare the [reported Postmark MCP impersonation](../docs/extracted/owasp-asi-top-10.md#L281) with the [Agent Card spoofing scenario](../docs/extracted/owasp-asi-top-10.md#L284). In the first case, a mail gateway could reject recipients absent from the user's approval. In the second, a registry could verify the receiving workload independently of its advertised capabilities.

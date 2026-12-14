@@ -1,6 +1,6 @@
 # Playbook 03: Model Serving & RAG
 
-Try the [offline linux exercise](../labs/03-linux.ipynb) and compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
+Try the [retrieval exercise](../labs/03-rag.ipynb) and [worker isolation lab](../labs/06-linux.ipynb). Compare your findings with the [sample review](../knowledge/ASSURANCE.md). Cite the approved edition and page when using the [local library](../knowledge/README.md).
 
 **Scope:** The model/inference layer (`KC1`) and the retrieval/data layer that feeds it (`KC6.3` DB/RAG, and the persistence side of `KC4` Memory) — both hosted third-party model APIs and self-hosted inference infrastructure, plus vector stores and retrieval pipelines. Use this playbook when designing, building, or auditing *what the model is served from and what it retrieves*, as opposed to the agent loop built on top of it (`01-agentic-workloads.md`) or the network boundary around it (`02-api-and-tool-gateways.md`).
 

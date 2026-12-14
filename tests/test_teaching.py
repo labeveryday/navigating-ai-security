@@ -11,6 +11,7 @@ from knowledge.assistant import DEMO, answer, demo_search
 from knowledge.common import ROOT, Error, parse
 from knowledge.inventory import audit, enforce
 from labs.exercises import EXERCISES, experiment, grade, reference, starter
+from labs.workbook import BOOKS
 
 
 class Teaching(unittest.TestCase):
@@ -81,7 +82,7 @@ class Teaching(unittest.TestCase):
 
     def test_notebooks_have_clean_python_cells(self):
         notebooks = sorted((ROOT / "labs").glob("*.ipynb"))
-        self.assertEqual(len(notebooks), 3)
+        self.assertEqual([book.name for book in notebooks], list(BOOKS.values()))
         for fp in notebooks:
             nb = parse(fp.read_bytes())
             self.assertEqual(nb["nbformat"], 4)
@@ -130,7 +131,7 @@ class Repository(unittest.TestCase):
         self.assertFalse(validator.is_valid(tool))
 
     def test_local_links(self):
-        files = [ROOT / "README.md", ROOT / "PLAN.md", *ROOT.glob("labs/*.md"),
+        files = [ROOT / "README.md", ROOT / "PLAN.md", *ROOT.glob("labs/*.md"), *ROOT.glob("capstone/*.md"),
                  *ROOT.glob("labs/*.ipynb"), *ROOT.glob("knowledge/*.md"), *ROOT.glob("playbooks/*.md"),
                  *ROOT.glob("templates/*.md"), *ROOT.glob("skills/*/SKILL.md")]
         for fp in files:

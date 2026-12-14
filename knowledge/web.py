@@ -1,4 +1,5 @@
 """Small same-origin browser adapter for a single local operator."""
+import json
 import secrets
 import sqlite3
 import sys
@@ -6,15 +7,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import BoundedSemaphore, Lock
 
 from .common import ROOT, Error, canonical, parse, read, require
-from .workspace import Workspace, lessons
+from .workspace import Workspace, fields
+from labs.workbook import BOOKS as NOTEBOOKS
 
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
+          "/chat.js": ("chat.js", "text/javascript"), "/chat.css": ("chat.css", "text/css"),
+          "/workbook.js": ("workbook.js", "text/javascript"),
           "/app.js": ("app.js", "text/javascript"), "/books.svg": ("books.svg", "image/svg+xml"),
           "/ui.js": ("ui.js", "text/javascript"), "/library.js": ("library.js", "text/javascript"),
           "/practice.js": ("practice.js", "text/javascript"),
           "/learn.js": ("learn.js", "text/javascript"), "/learn.css": ("learn.css", "text/css"),
           "/icon.svg": ("icon.svg", "image/svg+xml")}
-BOOKS = {"/labs/" + lab["notebook"] for lab in lessons()}
 
 
 class LocalServer(ThreadingHTTPServer):
@@ -48,11 +51,11 @@ class Handler(BaseHTTPRequestHandler):
     def send_error(self, code, *args, **kwargs):
         self.respond(code, {"error": "Request rejected."})
 
-    def respond(self, status, result, kind="application/json"):
-        body = result if type(result) is bytes else canonical(result)
+    def headers_for(self, status, kind, length=None):
         self.send_response(status)
         self.send_header("Content-Type", kind + "; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
+        if length is not None:
+            self.send_header("Content-Length", str(length))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
@@ -61,11 +64,18 @@ class Handler(BaseHTTPRequestHandler):
                          "default-src 'none'; script-src 'self'; style-src 'self'; "
                          "img-src 'self'; connect-src 'self'; base-uri 'none'; "
                          "frame-ancestors 'none'; form-action 'none'")
-        if self.path in BOOKS and status == 200:
-            self.send_header("Content-Disposition", "attachment")
         self.end_headers()
+
+    def respond(self, status, result, kind="application/json"):
+        if getattr(self, "streaming", False):
+            return self.event(result if status != 200 else {"result": result})
+        body = result if type(result) is bytes else canonical(result)
+        self.headers_for(status, kind, len(body))
         if self.command != "HEAD":
             self.wfile.write(body)
+
+    def event(self, data):
+        self.wfile.write((json.dumps(data, allow_nan=False) + "\n").encode())
 
     def do_GET(self):
         if self.headers.get_all("Host") != [self.server.host]:
@@ -73,8 +83,6 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ASSETS:
             name, kind = ASSETS[self.path]
             return self.respond(200, read(ROOT, "knowledge/static/" + name), kind)
-        if self.path in BOOKS:
-            return self.respond(200, read(ROOT, self.path[1:]), "application/x-ipynb+json")
         self.send_error(404)
 
     def do_POST(self):
@@ -87,8 +95,10 @@ class Handler(BaseHTTPRequestHandler):
         lengths = self.headers.get_all("Content-Length", [])
         if (self.headers.get_all("Content-Type") != ["application/json"] or
                 "Transfer-Encoding" in self.headers or len(lengths) != 1 or
-                not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 5 or
-                not 1 <= int(lengths[0]) <= 16384 or not self.path.startswith("/api/")):
+                not lengths[0].isascii() or not lengths[0].isdigit() or len(lengths[0]) > 6 or
+                not 1 <= int(lengths[0]) <= {"/api/chat": 49152, "/api/search": 49152,
+                                              "/api/raw": 196608}.get(self.path, 16384)
+                or not self.path.startswith("/api/")):
             return self.send_error(400)
         try:
             raw = self.rfile.read(int(lengths[0]))
@@ -97,9 +107,23 @@ class Handler(BaseHTTPRequestHandler):
             if not self.server.writer.acquire(blocking=False):
                 return self.respond(409, {"error": "Another operation is running. Try again shortly."})
             try:
-                result = self.server.workspace.dispatch(self.path[5:], data)
+                delta = None
+                if self.path == "/api/chat" and self.headers.get("Accept") == "application/x-ndjson":
+                    self.streaming = True
+                    self.headers_for(200, "application/x-ndjson")
+                    delta = lambda text: self.event({"text": text})
+                if self.path == "/api/notebook":
+                    # Jupyter saves learner edits and model outputs into these working files.
+                    fields(data, filename=str)
+                    require(data["filename"] in NOTEBOOKS.values(), "Unknown notebook.")
+                    content = read(self.server.workspace.root, "labs/" + data["filename"])
+                    result = {"text": content.decode("utf-8")}
+                else:
+                    result = self.server.workspace.dispatch(self.path[5:], data, on_text=delta)
             finally:
                 self.server.writer.release()
+        except (BrokenPipeError, ConnectionResetError):
+            return
         except Error as exc:
             return self.respond(400, {"error": str(exc)})
         except (ValueError, TypeError, KeyError, IndexError):

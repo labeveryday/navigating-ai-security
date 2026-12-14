@@ -6,7 +6,7 @@ Fieldbook supports one local owner. The [operator guide](knowledge/README.md) co
 
 - Run `make setup` in a clean checkout when changing dependencies. Run `make check` and `git diff --check`. Check untracked files and keep local review state, the search database, notebook outputs and signing material out of Git.
 - Run `make audit`. The initial [catalog](knowledge/catalog.json) maps ten PDFs to seven legacy extracts. The other three can produce local page drafts. Unknown origin and missing legacy extracts need owner attention. Run `.venv/bin/python -B -m knowledge audit --strict` to report these as failures.
-- Run `make demo` with Ollama stopped. Check that a teaching question returns a source pointer and the inbox starter misses four of eight cases. Inspect the [three notebooks](labs/README.md) and use `make check-notebooks` to run the offline defaults in fresh kernels.
+- Run `make demo` with Ollama stopped. Check that a teaching question returns a source pointer and the inbox starter misses four of eight cases. Inspect the [16 notebooks](labs/README.md) and use `make check-notebooks` to run the offline defaults in fresh kernels.
 - Test the browser with a synthetic document. Verify a pending page stays out of search, a signed review admits only the selected pages, and withdrawal blocks subsequent retrieval. Verify a stale database cannot restore access.
 - After dependency changes, check the installed environment for known advisories and review the [direct app](requirements.txt) and [notebook](requirements-notebooks.txt) pins together. Check Mac compatibility before changing the supported Python range.
 
@@ -20,6 +20,9 @@ These checks require local services. Use a temporary checkout and fictional cont
 | Review one source | Compare the opening, middle, last and flagged pages with an independently verified copy. Check any tables and diagrams needed for a lesson. Record the origin evidence, rights, permitted use, exclusions and expiry. |
 | Search by meaning | After approval, run `make embed` twice. Check coverage in Library. Only new or changed passages need vectors on the second run with the same model. |
 | Check relevance | Compare keyword and semantic results for the same question, a paraphrase and an unrelated question. Record the first supporting page in the top five, missed evidence and irrelevant matches. Repeat across agents, gateways, retrieval and isolation as the approved library grows. |
+| Resume a conversation | Select an installed Ollama chat model. Ask a question about prompt injection and inspect a citation. Restart the app, reopen that conversation and ask about the previous answer. Confirm a new chat has no shared history. |
+| Compare a live run | Open Single prompt, clear the system field and edit the user message. Inspect the downloaded run for exact input, digest, raw reply and finish reason. Repeat from the notebook. Check Compare defenses separately with a clean baseline. |
+| Rehearse a review | Run `python3 -B -m capstone --reference --check`. Confirm 30 prohibited and five valid decisions. Rerun without `--reference` to score your policy. |
 | Check model boundaries | Use a local chat model with cited evidence. Check the claims against the pages. Stop Ollama and try keywords again. A changed embedding model requires another build. |
 | Check recovery | Use a synthetic library. Recreate the keyword cache with `make rebuild` and regenerate vectors. Verify that page permissions, exclusions and withdrawals still hold. |
 

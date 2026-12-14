@@ -1,4 +1,4 @@
-import {h, btn, icon, api, state, main, heading, chip, select, sourcePicker, download, results} from './ui.js'
+import {h, btn, icon, api, state, main, heading, chip, select, sourcePicker, download, results, citation, notebookButton} from './ui.js'
 
 const profiles = {
   agent: ['Agent workflow','Summarize one inbox message without sending mail','inbox',
@@ -121,7 +121,7 @@ function experiment(lab) {
   return h('section','stack',h('div','row',policy,
     btn('Run simulation',()=>simulate(''),'btn primary','Labs'),model),
     h('small','','Compare the starter and reference policies. Gold marks decisions that need review.'),
-    output,h('a',{className:'link',href:'/labs/'+lab.notebook,download:lab.notebook},icon('download'),'Notebook · labs/'+lab.notebook),
+    output,notebookButton(lab.notebook,'Notebook · labs/'+lab.notebook),
     h('small','','Open the notebook from this checkout in Jupyter so it can import the lesson code.'))
 }
 const attempts = {}
@@ -177,10 +177,8 @@ export function practice(challenges) {
     challenges?h('strong','score',state.solved.size+' of '+state.lessons.length+' flags earned this session'):'',
     exerciseNav(challenges,lab),h('section','lesson',h('h2','',lab.title),h('p','',lab.task),
       h('div','row',reveal,btn('Ask about this lab',()=>{
-        state.question=lab.question
-        state.lesson=lab.id
-        state.go('Chat')
+        state.newChat('guides', lab.question)
         main.querySelector('textarea').focus()
       },'btn','Chat')),hints),
-    challenges?challenge(lab):experiment(lab))
+    citation(lab.source),challenges?challenge(lab):experiment(lab))
 }
