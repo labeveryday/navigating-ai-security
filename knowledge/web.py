@@ -13,6 +13,7 @@ from labs.workbook import BOOKS as NOTEBOOKS
 ASSETS = {"/": ("index.html", "text/html"), "/app.css": ("app.css", "text/css"),
           "/chat.js": ("chat.js", "text/javascript"), "/chat.css": ("chat.css", "text/css"),
           "/workbook.js": ("workbook.js", "text/javascript"),
+          "/path.js": ("path.js", "text/javascript"), "/path.css": ("path.css", "text/css"),
           "/app.js": ("app.js", "text/javascript"), "/books.svg": ("books.svg", "image/svg+xml"),
           "/ui.js": ("ui.js", "text/javascript"), "/library.js": ("library.js", "text/javascript"),
           "/practice.js": ("practice.js", "text/javascript"),

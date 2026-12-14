@@ -88,8 +88,10 @@ export function select(label, choices, current, change) {
 }
 export const chip = (text, kind = '') => h('span', 'chip ' + kind, text)
 export function citation(source) {
-  return h('div','case-citation',icon('book'),h('div','',h('strong','',source.section),
-    h('small','',source.pdf+' · PDF page '+source.page)))
+  return h('details','reading',h('summary','case-citation',icon('book'),h('span','',h('strong','',source.section),
+    h('small','',source.pdf+' · PDF page '+source.page)),icon('down')),
+    h('p','','Inside the project folder, find this file in ',h('code','','docs/sources/'),
+      '. Use the page number in your PDF viewer, counting the cover as page 1. The corresponding notebook includes a link to this page.'))
 }
 export const heading = (title, sub) => h('div','heading',h('h1','',title),h('p','',sub))
 export function download(filename, text, type='text/plain;charset=utf-8') {
@@ -97,11 +99,27 @@ export function download(filename, text, type='text/plain;charset=utf-8') {
   h('a', {href:url, download:filename}).click()
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
-export function notebookButton(filename, label='Notebook · '+filename) {
+export function notebookButton(filename, label='Download a copy') {
   return btn(label, async () => {
     const {text} = await api('notebook', {filename})
     download(filename, text, 'application/x-ipynb+json')
   }, 'link', 'download')
+}
+
+export function notebookGuide(filename) {
+  modal('Run '+filename,
+    h('p','','Your project already contains this notebook. Keep Fieldbook running and open a second Terminal window.'),
+    h('p','','Type ',h('code','','cd'),' followed by a space. Drag the navigating-ai-security folder from Finder into Terminal and press Return. Then run'),
+    h('pre','snippet','make notebooks'),
+    h('p','',filename==='00-start.ipynb'?'JupyterLab opens Lesson 00.':
+      'JupyterLab opens Lesson 00. In the file browser on the left, open the labs folder and double-click '+filename+'.'),
+    h('p','','Choose Python 3 if asked for a kernel. Click the first code cell and press Shift + Return. The result appears underneath.'),
+    h('small','','If JupyterLab is missing, run make setup in the project folder first. The download includes any saved edits and outputs.'),
+    notebookButton(filename))
+}
+
+export function notebookHelp(filename) {
+  return btn('Run '+filename,()=>notebookGuide(filename),'link','terminal')
 }
 
 const key = new URLSearchParams(location.hash.slice(1)).get('session')

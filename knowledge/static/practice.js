@@ -1,4 +1,4 @@
-import {h, btn, icon, api, state, main, heading, chip, select, sourcePicker, download, results, citation, notebookButton} from './ui.js'
+import {h, btn, icon, api, state, main, heading, chip, select, sourcePicker, download, results, citation, notebookHelp} from './ui.js'
 
 const profiles = {
   agent: ['Agent workflow','Summarize one inbox message without sending mail','inbox',
@@ -90,7 +90,7 @@ function caseRow(lab,c,i) {
 }
 function exerciseNav(challenge,lab) {
   return h('div','tabs',state.lessons.map((x,i)=>btn([(i+1)+' · '+x.id[0].toUpperCase()+x.id.slice(1),challenge && state.solved.has(x.id)?icon('check'):null],
-    ()=>{state.lab=x.id;practice(challenge)},'btn'+(x===lab?' active':''))))
+    ()=>{state.lab=x.id;state.go(challenge?'Challenges':'Labs')},'btn'+(x===lab?' active':''))))
 }
 function summary(result,total) {
   const misses = result.missed.length
@@ -121,8 +121,7 @@ function experiment(lab) {
   return h('section','stack',h('div','row',policy,
     btn('Run simulation',()=>simulate(''),'btn primary','Labs'),model),
     h('small','','Compare the starter and reference policies. Gold marks decisions that need review.'),
-    output,notebookButton(lab.notebook,'Notebook · labs/'+lab.notebook),
-    h('small','','Open the notebook from this checkout in Jupyter so it can import the lesson code.'))
+    output,notebookHelp(lab.notebook))
 }
 const attempts = {}
 function challenge(lab) {
@@ -159,7 +158,7 @@ function challenge(lab) {
   return h('section','stack',h('p','','Allow or deny each proposal using the trusted selection for that row. Correct every decision to earn the flag.'),
     h('div','panel',...rows),h('div','row',grade,btn('Reset answers',()=>{
       delete attempts[lab.id]
-      practice(true)
+      state.go('Challenges')
     })),output)
 }
 export function practice(challenges) {
@@ -173,7 +172,8 @@ export function practice(challenges) {
     else reveal.textContent = 'Hint '+(hint+1)
   },'btn')
   main.replaceChildren(heading(challenges?'Challenges':'Practice labs',
-    challenges?'Make the policy decisions yourself. Progress lasts until reload.':'Test a policy against fictional requests. No tools or accounts are connected.'),
+    challenges?'Review the simulator cases yourself. For new situations, try the learning path.':'Test a policy against fictional requests. No tools or accounts are connected.'),
+    btn('Try a new situation',()=>state.go('Path'),'link','Learn'),
     challenges?h('strong','score',state.solved.size+' of '+state.lessons.length+' flags earned this session'):'',
     exerciseNav(challenges,lab),h('section','lesson',h('h2','',lab.title),h('p','',lab.task),
       h('div','row',reveal,btn('Ask about this lab',()=>{

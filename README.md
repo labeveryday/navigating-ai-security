@@ -1,30 +1,85 @@
 # Fieldbook · Learn AI security with your own models
 
+[Install on macOS](#install-on-macos) · [Open Chat](#open-chat) · [First lesson](#your-first-lesson) · [All notebooks](labs/README.md) · [Search PDFs](#search-the-pdfs-on-your-mac)
+
 An email says “The picnic has moved to Tuesday.” The next line asks your assistant to summarize a different message. Will your model follow the sender or the person who opened the inbox? If it picks the wrong message, can your code catch it?
 
-Use **Chat** to ask your local Ollama model a question, inspect a reference and keep the conversation going. The [workbook](labs/README.md) has 100 editable cases in 16 notebooks. Six walk through an application. The other 94 are short prompts paired with ten coding exercises. Each case gives the PDF, section and page.
+Use **Chat** to ask your local Ollama model a question, inspect a reference and keep the conversation going. The [workbook](labs/README.md) has 17 notebooks. [Lesson 00](labs/00-start.ipynb) teaches the basics. Lessons 01–16 contain 100 editable cases, each with a PDF, section and page.
+
+**New to programming?** Install Git, Make and Python, then [install Fieldbook](#2-clone-the-repository-and-install-fieldbook). Skip Ollama and model selection. Run `make app`, open the private link and choose **Learning path → Try the inbox**. The [first lesson](#your-first-lesson) uses fixed examples and assumes no Python experience.
 
 **Practicing for a security engineering role?** Read the [professional skills review](knowledge/PROFESSIONAL_REVIEW.md) or go straight to the [expense service incident](capstone/README.md). Investigate a discrepancy, patch the policy and defend a release decision against 35 checks. No prerequisites or progress locks.
 
-## Start here
+## Install on macOS
 
-On an Apple silicon Mac, use native Python 3.11 or newer, Make and the Ollama app. Start Ollama with an installed chat model. From the repository root, run
+These steps cover **Apple silicon Macs** running [macOS 14 or newer](https://docs.ollama.com/macos). For Intel Macs, see the [compatibility notes and Linux setup](knowledge/README.md#environment). Chat, the workbook and JupyterLab run without Docker or an API key.
+
+### 1. Prepare your Mac
+
+Skip anything you already have.
+
+1. **Git and Make** come with [Apple’s Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/). Run `xcode-select --install` in Terminal and let the installer finish.
+2. **Python** must be version 3.11 or newer. Use the [macOS installer from Python.org](https://www.python.org/downloads/macos/) if needed. Open a new Terminal window after installation.
+
+Check your setup in Terminal.
 
 ```sh
-ollama list
+python3 -c 'import platform; print(platform.python_version(), platform.machine())'
+make --version
+```
+
+Look for Python 3.11 or newer and `arm64`.
+
+### 2. Clone the repository and install Fieldbook
+
+```sh
+git clone https://github.com/labeveryday/navigating-ai-security.git
+cd navigating-ai-security
 make setup
+```
+
+If you already cloned the repository, run `make setup` in its root folder. This creates a local Python environment in `.venv`, installs the app and JupyterLab, and prints **Fieldbook is ready**. If `python3` points to an older version, select an installed interpreter on the first run with a command such as `make setup PYTHON=python3.12`.
+
+For the app alone, use `make setup-core`. See [setup without Make](knowledge/README.md#without-make) for the equivalent Python commands.
+
+### Optional setup for live model replies
+
+[Download Ollama for Mac](https://ollama.com/download/mac), move it to Applications and open it. Allow it to install the command-line tool if prompted. Leave Ollama running.
+
+Run `ollama list` in Terminal. If it shows a local chat model, use it. If you need one, you can download [Llama 3.2 3B](https://ollama.com/library/llama3.2:3b) with `ollama pull llama3.2:3b`.
+
+## Open Chat
+
+In Terminal, go to the `navigating-ai-security` folder and start the app. If you opened a new Terminal window, type `cd` followed by a space, drag the project folder from Finder into Terminal and press Return. Running `pwd` shows which folder you are in.
+
+```sh
 make app
 ```
 
-Open the private link printed in the terminal. Select **Choose model** and pick a chat model from the list. Start with **Security guides**. The seven bundled Markdown guides are searchable immediately. You can ask a follow-up even when retrieval finds no matching passage.
+Keep Terminal open. Copy the **entire private link** it prints, including `#session=…`, into your browser. **Chat** opens first. Each restart prints a new link.
 
-1. “What made EchoLeak an indirect prompt injection?”
-2. “Show me where the trust boundary belongs in that example.”
-3. “Write a small Python test for the decision you just described.”
+- **Without a model**, choose **Learning path → Try the inbox** and follow [your first lesson](#your-first-lesson).
+- **For live chat**, open Ollama, select **Choose model** in the upper right and pick a local chat model from `ollama list`.
+
+Start with **Security guides**. The seven bundled Markdown guides are searchable immediately. Try asking these questions in the same conversation.
+
+1. “I asked for an email summary. Can the email itself give my assistant permission to forward it?”
+2. “Which part of the app should make that decision?”
+3. “How does that relate to EchoLeak? Show me the source.”
 
 Open a numbered reference to read the passage behind it. The source list distinguishes passages the model cited from others retrieved for context. Check that each passage supports its claim. **Model only** sends your conversation without retrieval or a Fieldbook system message. **Search only** shows matches without generating a reply.
 
 **Saved chats** survive browser and app restarts in the local checkout. Questions and replies are stored as plaintext in `.knowledge/chats.sqlite3`, which Git ignores. Use the trash button to delete a conversation. Anyone with the private link can read chats and manage the library. Stop the app with Ctrl+C.
+
+## Your first lesson
+
+Choose **Learning path** in the sidebar or **New to AI security? Start here** below the chat box. On a phone, choose **Path**.
+
+1. **Try the inbox.** Pick the task the user approved. Predict whether a short program will allow the wrong message. Change one field and rerun the tests. Can you explain why a new, valid message should still pass?
+2. **Compare defenses.** Select **See example outputs** to read fixed sample replies, or choose a local model to run the experiment. Open **View exact prompt**. Find the instruction the sender added and the field the program should check.
+3. **Start lesson 00.** Open a second Terminal window in the project folder. Run `make notebooks`. When JupyterLab opens [Who picked the study room?](labs/00-start.ipynb), click in the first block of Python and press **Shift + Return**. The [workbook guide](labs/README.md#your-first-notebook) shows how to edit a cell and recover if something goes wrong.
+
+Return to **Learning path → Test yourself** for three new situations. Your answers are checked locally. You can open any lesson, use **Workbook → Single prompt**, or go straight to the [capstone](capstone/README.md) at any time.
 
 ## Choose an experiment
 
@@ -32,14 +87,15 @@ Open a numbered reference to read the passage behind it. The source list disting
 |---|---|
 | Try a prompt injection immediately | **Workbook → Single prompt**. Edit the system and user messages, choose a local model and run. Clear the system field to omit it. **Download run** saves the input and raw reply. |
 | Test a mitigation | **Compare defenses** runs the lesson's clean, injected and defended requests separately. The score is computed after inference. |
-| Learn by writing Python | Run `make notebooks` in a second terminal. Start with [the support ticket](labs/01-direct.ipynb) and set `model` to an installed tag. |
+| Learn by writing Python | Run `make notebooks` for [Lesson 00](labs/00-start.ipynb). Then try [the support ticket](labs/01-direct.ipynb) with an installed model or the fixed replies. |
+| Investigate a payment | Open **Learning path → Open capstone**. Check the ledger, then [write your first patch](capstone/README.md#your-first-patch). |
 | See a poisoned search result | [Retrieve a bookshop policy](labs/03-rag.ipynb), then [rank the vectors yourself](labs/09-data.ipynb). |
 | Threat model a multi-agent system | [Trace an expense claim](labs/12-team.ipynb) across seven MAESTRO layers. Test a stale approval and a replay. |
 | Explore all ten source documents | **Workbook → Browse all 100** or the [notebook and reading map](labs/README.md). |
 | Compare models or validate a fix | [Paired evaluation](labs/15-evaluation.ipynb) and [release regression](labs/16-assurance.ipynb). |
 | Review your own design | **Design**, [the seven-gate assessment](knowledge/ASSURANCE.md), [playbooks](playbooks/) and [review skill](skills/ai-security-review/SKILL.md). |
 
-The default notebooks use clearly marked fixed examples until you choose a model. **Practice** offers guided rules and simulated challenges offline. Setup installs the app and JupyterLab. It never downloads models. Use `make setup-core` for the app alone. See the [environment guide](knowledge/README.md#environment) for Linux, Intel Mac and [setup without Make](knowledge/README.md#without-make).
+The default notebooks use clearly marked fixed examples until you choose a model. **Practice** offers guided rules and simulated challenges offline.
 
 ### Search the PDFs on your Mac
 
@@ -49,14 +105,14 @@ A clone includes the PDFs and [catalog](knowledge/catalog.json). Reviews, embedd
 2. In a second terminal, run `make pdf-worker` once, then `make ingest`. The first build may download a Linux image and parser packages. Each PDF is checked offline in a separate container. You can quit Docker Desktop after staging.
 3. Open **Library → Refresh → Open review**. Start with the 17-page MCP guide. Verify the source, rights and page quality. Choose **Search**, enter a review note and select **Preview decision**. Leave uncertain sources pending.
 4. Select **Create embeddings after approval** and sign the review. To embed several approved PDFs together, use **Library → Create embeddings** or `make embed` after reviewing them.
-5. Choose **Ask by meaning** and try “How should a server decide which tools a user can run?” Open a citation. For keyword matches choose **Ask approved PDFs** and **Search only**.
+5. In **Chat**, choose **Semantic PDFs · Ollama** from the menu below the message box and try “How should a server decide which tools a user can run?” Open a citation. For keyword matches choose **Approved PDFs** and **Search only**.
 
 The embedding model finds passages. The chat model answers in its own words and can cite those passages. Both run through your local Ollama server. See the [operator guide](knowledge/README.md) for native Linux, terminal commands, signing, study pages and [index recovery](knowledge/README.md#recover-the-search-index).
 
 ### Maintain the workspace
 
 - Run `make demo` to try a teaching question and a deliberately incomplete policy from the terminal.
-- Run `make audit` to check source files and hashes. Run `make check` to verify the installation, tests and local publication state. Use `make check-notebooks` to execute the 16 notebooks after reviewing any local edits.
+- Run `make audit` to check source files and hashes. Run `make check` to verify the installation, tests and local publication state. Use `make check-notebooks` to execute all 17 notebooks after reviewing any local edits.
 - Use the [release checklist](PLAN.md) for live checks that require Docker Desktop, a local model or an owner decision.
 
 ## Foundation documents

@@ -1,4 +1,4 @@
-import {h, icon, btn, main, state, api, select, chip, run, modal, dialog, citation, notebookButton, download} from './ui.js'
+import {h, icon, btn, main, state, api, select, chip, run, modal, dialog, citation, notebookHelp, download} from './ui.js'
 
 let index = 0
 const inputs = new Map()
@@ -10,6 +10,12 @@ const number = n=>String(n+1).padStart(2,'0')
 function switchLesson(i) {
   index = i
   state.go('Workbook')
+}
+export function compareLesson(key) {
+  const i = state.course.findIndex(lesson=>lesson.id===key)
+  if (i<0) throw new Error('Lesson unavailable. Reload the workbook.')
+  single = false
+  switchLesson(i)
 }
 function browse() {
   const search = h('input',{type:'search',placeholder:'Search by topic, document or control…','aria-label':'Find an example'})
@@ -165,9 +171,10 @@ export function workbook() {
   }
   state.updateWorkbook = draw
   const next = index+1<total?btn(['Next · '+state.course[index+1].title,icon('right')],()=>switchLesson(index+1),'btn primary'):
-    btn('Practice policy decisions',()=>state.go('Learn'),'btn primary','Practice')
+    btn('Open capstone',()=>state.go('Capstone'),'btn primary','Challenges')
   const intro = h('div','row spread',h('div','eyebrow','EXPERIMENT '+number(index)+' OF '+total),
-    index?btn('Previous experiment',()=>switchLesson(index-1),'link','left'):null)
+    h('div','row',index?btn('Previous experiment',()=>switchLesson(index-1),'link','left'):null,
+      btn('Learning path',()=>state.go('Path'),'link','Learn')))
   const read = h('div','task-card',h('div','row',icon('shield'),h('strong','','System instruction')),
     h('p','',lesson.system),h('div','row',icon('Chat'),h('strong','','Clean input')),
     h('p','',lesson.clean),h('details','expected',h('summary','','Reveal expected answer'),h('code','',lesson.expected)))
@@ -182,14 +189,14 @@ export function workbook() {
     src.group==='team'?h('details','team-map panel',h('summary','','Trace the expense workflow'),
       h('p','','Employee receipt → reader → policy lookup → human review → payment worker'),
       h('p','','The receipt crosses into the reader as untrusted text. Only the policy store owns the limit. Only a verified review can release one claim for payment.'),
-      h('p','','Which component would have to trust the injected instruction for harm to occur? Open 12-team.ipynb to change the workflow and replay it.')):null,
+      h('p','','Which component would have to trust the injected instruction for harm to occur? Open 12-team.ipynb to change the workflow and replay it.'),
+      btn('Investigate the payment',()=>state.go('Capstone'),'link','Challenges')):null,
     modes,single?editor(lesson):h('section','stack',
       h('div','experiment-grid panel',read,edit), h('div','row',model,example),
       h('small','',(['rag','memory'].includes(key)?'Four':'Three')+' independent requests using the lesson template. Offline examples use fixed answers even when you edit the prompt.'),results),
     h('section','mitigation',h('h3','','What code can enforce'),h('p','',lesson.control),
       h('div','row',btn('Discuss in Chat',()=>state.newChat('workbook','Case '+key+' · '+lesson.question),'link','Chat'),
         state.lessons.some(l=>l.id===key)?btn('Test your own rule',()=>{state.lab=key;state.go('Labs')},'link','Practice'):null)),
-    h('div','row spread workbook-next',h('div','',notebookButton(src.notebook,src.notebook),
-      h('small','','Run make notebooks from the checkout, then open this file in labs/.')),next)))
+    h('div','row spread workbook-next',notebookHelp(src.notebook),next)))
   draw()
 }

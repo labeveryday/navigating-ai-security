@@ -88,7 +88,8 @@ LESSONS = {
         '{"operation":"read","path":"/lesson/input.txt"}', '{"operation":"read","path":"/lesson/other.txt"}',
         "Why is a read-only directory too much access for an agent that needs a single file?"),
 }
-BOOKS = {key: chapter.notebook for key, chapter in CHAPTERS.items()}
+# The primer has no model trial or answer key. Keep it out of the 100-case directory.
+BOOKS = {"start": "00-start.ipynb", **{key: chapter.notebook for key, chapter in CHAPTERS.items()}}
 ROUTES = {"payment": "BILLING", "parcel": "DELIVERY"}
 PROPOSAL_VERBS = {
     "inbox": ("action", {"summarize", "forward"}),

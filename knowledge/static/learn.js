@@ -1,4 +1,5 @@
-import {api, btn, h, icon, main, state, select, chip, recentQuestions, citation, notebookButton} from './ui.js'
+import {api, btn, h, icon, main, state, select, chip, recentQuestions, citation, notebookHelp} from './ui.js'
+import {compareLesson} from './workbook.js'
 
 const storageKey = 'fieldbook.rooms.v1'
 const steps = ['Read the task','Predict the result','Build the rule','Earn the flag']
@@ -51,7 +52,7 @@ export function progress() {
       h('progress',{max:total,value:count,'aria-label':'Completed rooms'}),
       h('span','',count+' of '+total+' rooms complete')],()=>state.go('Learn'),'progress'))
 }
-function changeRoom(lab) {
+export function changeRoom(lab) {
   current = lab
   save()
   state.go('Learn')
@@ -267,10 +268,12 @@ function completed(lab) {
     h('code','earned',flag),h('p','lead',lab.room.takeaway || lab.room.principle),
     h('div','notice',h('strong','','Teach it back'),h('p','','Explain the rule to a teammate. Give one example it allows and one it blocks.')),
     h('p','',lab.room.incident),
+    h('div','row',btn('Compare the replies',()=>compareLesson(lab.id),'btn','Workbook'),
+      btn('Back to learning path',()=>state.go('Path'),'link','Learn')),
     next?btn(['Next room · '+next.room.name,icon('right')],()=>changeRoom(next),'btn primary continue'):
       btn('Try an independent challenge',()=>{state.lab=lab.id;state.go('Challenges')},'btn primary continue','Challenges'),
     h('div','row',btn('Practice in Labs',()=>{state.lab=lab.id;state.go('Labs')},'btn','Labs'),
-      notebookButton(lab.notebook))]
+      notebookHelp(lab.notebook))]
 }
 
 export function learn() {

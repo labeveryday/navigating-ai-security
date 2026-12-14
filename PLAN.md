@@ -6,7 +6,8 @@ Fieldbook supports one local owner. The [operator guide](knowledge/README.md) co
 
 - Run `make setup` in a clean checkout when changing dependencies. Run `make check` and `git diff --check`. Check untracked files and keep local review state, the search database, notebook outputs and signing material out of Git.
 - Run `make audit`. The initial [catalog](knowledge/catalog.json) maps ten PDFs to seven legacy extracts. The other three can produce local page drafts. Unknown origin and missing legacy extracts need owner attention. Run `.venv/bin/python -B -m knowledge audit --strict` to report these as failures.
-- Run `make demo` with Ollama stopped. Check that a teaching question returns a source pointer and the inbox starter misses four of eight cases. Inspect the [16 notebooks](labs/README.md) and use `make check-notebooks` to run the offline defaults in fresh kernels.
+- Run `make demo` with Ollama stopped. Check that a teaching question returns a source pointer and the inbox starter misses four of eight cases. Inspect the [17 notebooks](labs/README.md) and use `make check-notebooks` to run the offline defaults in fresh kernels.
+- From **Chat → New to AI security? Start here**, open the inbox, the fixed comparison and Lesson 00. Test a wrong answer and retry in each learner check. Open the capstone and compare its evidence with [the packet](capstone/README.md). Verify that switching simulator exercises and resetting Challenges both preserve all three Practice tabs.
 - Test the browser with a synthetic document. Verify a pending page stays out of search, a signed review admits only the selected pages, and withdrawal blocks subsequent retrieval. Verify a stale database cannot restore access.
 - After dependency changes, check the installed environment for known advisories and review the [direct app](requirements.txt) and [notebook](requirements-notebooks.txt) pins together. Check Mac compatibility before changing the supported Python range.
 

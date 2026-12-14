@@ -190,7 +190,8 @@ export function chat() {
   const intro = h('div','chat-intro',h('div','mark',icon('book')),h('h1','','What would you like to learn?'))
   const controls = session.stale?btn('Start a new chat',()=>newChat(),'btn primary','plus'):
     h('div','dock',composer,footer)
-  main.replaceChildren(mobile,empty?h('div','welcome',intro,controls,prompts):h('div','dialogue',log,controls))
+  const start = btn(['New to AI security? Start here',icon('right')],()=>state.go('Path'),'link start-path')
+  main.replaceChildren(mobile,empty?h('div','welcome',intro,controls,prompts,start):h('div','dialogue',log,controls))
   function resize() {
     session.draft = input.value
     input.style.height = 'auto'

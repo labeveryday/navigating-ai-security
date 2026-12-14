@@ -60,13 +60,13 @@ check-jupyter:
 
 notebooks:
 	$(JUPYTER_ENV) $(VENV_PYTHON) -m jupyterlab \
-		--ServerApp.ip=127.0.0.1 --MappingKernelManager.transport_encryption=auto labs/01-direct.ipynb
+		--ServerApp.ip=127.0.0.1 --MappingKernelManager.transport_encryption=auto labs/00-start.ipynb
 
 # Opt-in only. Running a notebook executes the learner's local edits.
 check-notebooks:
 	$(JUPYTER_ENV) $(VENV_PYTHON) -m nbconvert --execute --to notebook --stdout \
 		--KernelManager.transport_encryption=auto --ExecutePreprocessor.timeout=480 \
-		labs/01-direct.ipynb labs/02-inbox.ipynb labs/03-rag.ipynb \
+		labs/00-start.ipynb labs/01-direct.ipynb labs/02-inbox.ipynb labs/03-rag.ipynb \
 		labs/04-gateway.ipynb labs/05-memory.ipynb labs/06-linux.ipynb \
 		labs/07-llm.ipynb labs/08-agent.ipynb labs/09-data.ipynb labs/10-mcp.ipynb \
 		labs/11-runtime.ipynb labs/12-team.ipynb labs/13-govern.ipynb \

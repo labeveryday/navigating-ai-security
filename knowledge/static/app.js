@@ -4,10 +4,11 @@ import {library, inspect} from './library.js'
 import {design, practice} from './practice.js'
 import {chat, newChat, loadThreads, clearPDFChat, switchModel} from './chat.js'
 import {workbook} from './workbook.js'
+import {learningPath, capstone} from './path.js'
 
-const views = {Chat:chat, Workbook:workbook, Learn:learn, Labs:()=>practice(false),
+const views = {Chat:chat, Path:learningPath, Capstone:capstone, Workbook:workbook, Learn:learn, Labs:()=>practice(false),
   Challenges:()=>practice(true), Design:design, Library:library}
-const sections = ['Chat','Workbook','Practice','Design','Library']
+const sections = ['Chat','Path','Workbook','Practice','Design','Library']
 const nav = document.querySelector('nav')
 function actions() {
   const model = btn([h('span','',state.model || 'Choose model'),icon('down')],
@@ -56,9 +57,10 @@ function go(name) {
   state.view = name
   main.classList.toggle('learning',name === 'Learn')
   main.classList.toggle('chat',name === 'Chat')
-  const section = ['Learn','Labs','Challenges'].includes(name)?'Practice':name
-  document.querySelector('#current').textContent = section
-  document.title = section + ' · Fieldbook'
+  const section = ['Learn','Labs','Challenges'].includes(name)?'Practice':name==='Capstone'?'Path':name
+  const title = name==='Capstone'?'Capstone':section==='Path'?'Learning path':section
+  document.querySelector('#current').textContent = title
+  document.title = title + ' · Fieldbook'
   for (const b of nav.children) b.setAttribute('aria-current',b.dataset.view === section?'page':'false')
   views[name]()
   if (section === 'Practice') {
@@ -72,10 +74,12 @@ function go(name) {
 }
 Object.assign(state,{go,refresh,inspect,configure,actions,newChat,clearPDFChat})
 for (const name of sections) {
-  const b = btn(name,async()=>{
+  const label = name==='Path'?h('span','path-label',h('span','','Learning '),'path'):name
+  const b = btn(label,async()=>{
     if (name === 'Library') await refresh()
     go(name==='Practice'?'Learn':name)
-  },'nav',name)
+  },'nav',name==='Path'?'Learn':name)
+  if (name==='Path') b.setAttribute('aria-label','Learning path')
   b.dataset.view = name
   nav.append(b)
 }
